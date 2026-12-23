@@ -121,6 +121,10 @@ class BridgeSocketProxy:
         ).start()
         try:
             while process.poll() is None or not self.bridge_lines.empty():
+                if self.stop_event.is_set():
+                    # Reap the child before the finally block clears self.process.
+                    self.close()
+                    return
                 try:
                     line = self.bridge_lines.get(timeout=0.1)
                 except queue.Empty:

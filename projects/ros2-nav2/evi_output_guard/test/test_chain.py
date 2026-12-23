@@ -95,8 +95,18 @@ def test_chain(tmp_path):
             first=next(e[0] for e in rows('observed',killed) if e[2:]==[0.,0.])
             assert rows('state')[-1][2]=='LOST'
             assert first-killed<.30
+            restarted = time.monotonic()-start
             gate=supervisor()
-            spin(2)
+            # Discovery varies on the board. Require five new samples, never pre-crash history.
+            deadline = time.monotonic()+5
+            while time.monotonic()<deadline:
+                spin(.05)
+                fresh = rows('guarded', restarted)
+                if [e[2:] for e in fresh[-5:]] == [[.08,.1]]*5:
+                    break
+            else:
+                raise AssertionError(('restart did not converge', fresh[-5:]))
+            print('five fresh samples after restart (s)', round(fresh[-1][0]-restarted,3),flush=True)
             stable('guarded',[.08,.1])
             enable(False)
             spin(.3)
