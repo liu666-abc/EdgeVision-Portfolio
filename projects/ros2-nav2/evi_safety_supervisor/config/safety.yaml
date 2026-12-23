@@ -1,0 +1,7 @@
+/**:
+  ros__parameters:
+    stop_distance_m: 0.35
+    resume_distance_m: 0.50
+    scan_timeout_sec: 0.30
+    command_timeout_sec: 0.50
+    front_half_angle_deg: 30.0

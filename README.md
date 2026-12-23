@@ -28,6 +28,8 @@
 - 控制台提供 WebSocket 遥测、地图/雷达/TF/路径显示、建图和 Nav2 操作；
   源码见 [Nav2 Mission Console](projects/ros2-nav2/console/)。
 
+[C++ 安全监护节点与漏停复现](projects/ros2-nav2/evi_safety_supervisor/) · 板端离线验证通过 10 个单元测试和 1 个话题集成测试，尚未接入底盘。
+
 ![Nav2 实机画面](projects/ros2-nav2/console/docs/desktop-real-nav-ready.png)
 
 ## RDK X5 端侧视觉
