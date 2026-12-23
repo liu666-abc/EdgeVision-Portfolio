@@ -240,7 +240,7 @@ function fitMap() {
   view.cy = map.originY + (s * widthM + c * heightM) / 2;
   const w = Math.abs(c) * widthM + Math.abs(s) * heightM;
   const h = Math.abs(s) * widthM + Math.abs(c) * heightM;
-  view.scale = Math.min(Math.max(1, width - 70) / w, Math.max(1, height - 70) / h);
+  view.scale = Math.min(Math.max(1, width - 44) / w, Math.max(1, height - 116) / h);
   view.ready = true;
   ui.renderDirty = true;
 }
@@ -265,15 +265,15 @@ function buildMapBitmap(width, height, cells) {
       data[offset + 2] = 18;
       data[offset + 3] = 0;
     } else if (value === 0) {
-      data[offset] = 39;
-      data[offset + 1] = 55;
-      data[offset + 2] = 51;
+      data[offset] = 255;
+      data[offset + 1] = 255;
+      data[offset + 2] = 255;
       data[offset + 3] = 255;
     } else {
       const t = Math.min(1, value / 100);
-      data[offset] = Math.round(65 + 145 * t);
-      data[offset + 1] = Math.round(80 + 135 * t);
-      data[offset + 2] = Math.round(74 + 135 * t);
+      data[offset] = Math.round(227 - 175 * t);
+      data[offset + 1] = Math.round(234 - 165 * t);
+      data[offset + 2] = Math.round(245 - 145 * t);
       data[offset + 3] = 255;
     }
   }
@@ -321,7 +321,7 @@ function drawGrid() {
   const min = screenToWorld(0, height);
   const max = screenToWorld(width, 0);
   ctx.save();
-  ctx.strokeStyle = "rgba(255,255,255,0.035)";
+  ctx.strokeStyle = "rgba(88,121,167,0.115)";
   ctx.lineWidth = 1;
   for (let x = Math.ceil(min.x / step) * step; x <= max.x; x += step) {
     const p = worldToScreen(x, 0);
@@ -375,11 +375,11 @@ function drawScan(points) {
   if (!points?.length || !els.layerScan.checked) return;
   const { width, height } = cssSize();
   ctx.save();
-  ctx.fillStyle = "rgba(159,232,112,0.72)";
+  ctx.fillStyle = "rgba(0,166,135,0.98)";
   for (const point of points) {
     const p = worldToScreen(point[0], point[1]);
     if (p.x < -4 || p.y < -4 || p.x > width + 4 || p.y > height + 4) continue;
-    ctx.fillRect(p.x - 1, p.y - 1, 2, 2);
+    ctx.fillRect(p.x - 1.6, p.y - 1.6, 3.2, 3.2);
   }
   ctx.restore();
 }
@@ -390,10 +390,17 @@ function drawPoseMarker(pose, pending = false) {
   ctx.save();
   ctx.translate(p.x, p.y);
   ctx.rotate(-Number(pose.yaw || 0));
-  ctx.strokeStyle = pending ? "var(--amber)" : "#eef7f2";
-  ctx.fillStyle = pending ? "rgba(255,180,84,0.18)" : "rgba(70,215,209,0.18)";
+  ctx.beginPath();
+  ctx.arc(0, 0, 17, 0, Math.PI * 2);
+  ctx.fillStyle = pending ? "rgba(240,116,15,.14)" : "rgba(37,99,235,.15)";
+  ctx.fill();
+  ctx.lineWidth = 1;
+  ctx.strokeStyle = pending ? "#f09e54" : "#78a6ff";
+  ctx.stroke();
+  ctx.strokeStyle = pending ? "#c2630b" : "#eef7f2";
+  ctx.fillStyle = pending ? "rgb(234,100,16)" : "rgb(37,99,235)";
   ctx.lineWidth = pending ? 1.5 : 2;
-  ctx.setLineDash(pending ? [4, 3] : []);
+  ctx.setLineDash([]);
   ctx.beginPath();
   ctx.moveTo(14, 0);
   ctx.lineTo(-9, -8);
@@ -428,8 +435,8 @@ function drawRobot() {
     else ctx.lineTo(point.x, point.y);
   });
   ctx.closePath();
-  ctx.fillStyle = "rgba(70,215,209,0.15)";
-  ctx.strokeStyle = "rgba(70,215,209,0.82)";
+  ctx.fillStyle = "rgba(37,99,235,0.15)";
+  ctx.strokeStyle = "rgba(37,99,235,0.82)";
   ctx.lineWidth = 1.5;
   ctx.fill();
   ctx.stroke();
@@ -438,12 +445,17 @@ function drawRobot() {
 }
 
 function drawMarkers() {
+  if (ui.dragging && ui.tool !== "pan" && ui.dragStart) {
+    const {sx, sy} = ui.dragStart;
+    const point = screenToWorld(sx, sy);
+    drawPoseMarker({...point, yaw:Math.atan2(sy-ui.dragLast.sy, ui.dragLast.sx-sx)}, true);
+  }
   if (ui.pendingGoal) drawPoseMarker(ui.pendingGoal, true);
-  if (ui.scene?.goal) drawPoseMarker(ui.scene.goal, false);
+  if (ui.scene?.goal) drawPoseMarker(ui.scene.goal, true);
   if (ui.pendingInitial) {
     const p = worldToScreen(ui.pendingInitial.x, ui.pendingInitial.y);
     ctx.save();
-    ctx.strokeStyle = "var(--amber)";
+    ctx.strokeStyle = "#c2630b";
     ctx.lineWidth = 1.5;
     ctx.setLineDash([3, 3]);
     ctx.beginPath();
@@ -458,7 +470,7 @@ function drawMarkers() {
   if (ui.scene?.initial_pose) {
     const p = worldToScreen(ui.scene.initial_pose.x, ui.scene.initial_pose.y);
     ctx.save();
-    ctx.strokeStyle = "rgba(255,180,84,0.65)";
+    ctx.strokeStyle = "rgba(230,115,20,0.65)";
     ctx.lineWidth = 1;
     ctx.beginPath();
     ctx.arc(p.x, p.y, 9, 0, Math.PI * 2);
@@ -475,9 +487,9 @@ function drawScaleBar() {
   const x = width - pixels - 18;
   const y = height - (width < 520 ? 48 : 20);
   ctx.save();
-  ctx.fillStyle = "rgba(12,15,16,0.78)";
+  ctx.fillStyle = "rgba(255,255,255,0.8)";
   ctx.fillRect(x - 6, y - 16, pixels + 12, 22);
-  ctx.strokeStyle = "rgba(238,243,239,0.7)";
+  ctx.strokeStyle = "rgba(50,72,102,0.7)";
   ctx.lineWidth = 1;
   ctx.beginPath();
   ctx.moveTo(x, y);
@@ -487,7 +499,7 @@ function drawScaleBar() {
   ctx.moveTo(x + pixels, y - 4);
   ctx.lineTo(x + pixels, y + 4);
   ctx.stroke();
-  ctx.fillStyle = "rgba(238,243,239,0.78)";
+  ctx.fillStyle = "rgba(50,72,102,0.78)";
   ctx.font = '9px "Cascadia Code", Consolas, monospace';
   ctx.fillText(`${meters} m`, x, y - 7);
   ctx.restore();
@@ -536,7 +548,7 @@ function drawRawScan() {
     const y = cy - Math.cos(angle) * scaled;
     scanCtx.fillRect(x - 0.8, y - 0.8, 1.6, 1.6);
   }
-  scanCtx.fillStyle = "rgba(238,243,239,0.62)";
+  scanCtx.fillStyle = "rgba(50,72,102,0.62)";
   scanCtx.font = '7px "Cascadia Code", Consolas, monospace';
   scanCtx.textAlign = "center";
   scanCtx.fillText("F", cx, 8);
@@ -548,11 +560,11 @@ function drawRawScan() {
 function render() {
   const { width, height } = cssSize();
   ctx.clearRect(0, 0, width, height);
-  drawGrid();
   drawMapLayer();
+  drawGrid();
   if (els.layerPaths.checked && freshPose() && fresh(ui.telemetry?.sensor_age_ms?.path, 3000)) {
-    drawPolyline(ui.scene?.global_path, "rgba(70,215,209,0.9)", 2.2);
-    drawPolyline(ui.scene?.local_path, "rgba(255,180,84,0.9)", 1.8, [5, 4]);
+    drawPolyline(ui.scene?.global_path, "rgba(38,99,235,0.96)", 2.2);
+    drawPolyline(ui.scene?.local_path, "rgba(236,131,30,0.99)", 1.8, [5, 4]);
   }
   if (freshScan()) drawScan(ui.scene?.scan);
   drawMarkers();
@@ -653,6 +665,11 @@ function renderTelemetry() {
   setPill(els.rosPill, telemetry.ros_connected ? "online" : "warn", telemetry.ros_connected ? "ONLINE" : "OFFLINE");
   setPill(els.navPill, nav.mode === "NAVIGATING" ? "online" : nav.mode?.includes("FAIL") || nav.mode === "ABORTED" ? "warn" : "", nav.mode || "IDLE");
 
+  $("livePose").textContent = freshPose() ? [pose.x.toFixed(2), pose.y.toFixed(2), (pose.yaw*180/Math.PI).toFixed(1)+"°"].join(" / ") : "—";
+  $("liveV").textContent = freshPose() ? formatNumber(speed.linear_x, 2) : "—";
+  $("liveW").textContent = freshPose() ? formatNumber(speed.angular_z, 2) : "—";
+  $("livePoints").textContent = freshScan() ? String(ui.scene?.scan?.length || ui.scene?.scan_polar?.length || 0) : "—";
+  $("liveRes").textContent = ui.map ? ui.map.resolution.toFixed(3)+" m" : "—";
   els.poseAge.textContent = formatAge(pose.age_ms);
   els.scanAge.textContent = formatAge(telemetry.sensor_age_ms?.scan);
   els.mapAge.textContent = formatAge(map.age_ms);
@@ -667,7 +684,7 @@ function renderTelemetry() {
   els.etaValue.textContent = formatDuration(nav.eta_s);
   els.recoveries.textContent = String(nav.recoveries ?? 0);
   els.actionServerState.textContent = nav.server_ready ? "READY" : "WAITING";
-  els.actionServerState.style.color = nav.server_ready ? "var(--green)" : "var(--amber)";
+  els.actionServerState.style.color = nav.server_ready ? "var(--green)" : "#c2630b";
   const scanAge = telemetry.sensor_age_ms?.scan;
   const amclAge = telemetry.sensor_age_ms?.amcl;
   const localizationGood = poseValid && freshScan() && ui.scene?.scan_transformed
@@ -681,7 +698,7 @@ function renderTelemetry() {
   els.localizationQuality.style.color = localizationGood
     ? "var(--green)"
     : poseValid
-      ? "var(--amber)"
+      ? "#c2630b"
       : "var(--muted)";
   els.velocityValue.textContent = `${formatNumber(speed.linear_x, 3)} / ${formatNumber(speed.angular_z, 3)}`;
   els.serverUptime.textContent = formatDuration(telemetry.uptime_s);
@@ -841,6 +858,7 @@ function updateManualDriveState() {
 }
 
 async function sendCommand(payload) {
+  if (location.protocol === "file:") throw new Error("离线演示，无法操作设备");
   const response = await fetch("/api/command", {
     method: "POST",
     cache: "no-store",
@@ -870,6 +888,7 @@ async function sendGoal() {
     toast("目标坐标无效", "error");
     return;
   }
+  if (!insideMap({x, y})) return toast("目标超出地图范围", "warn");
   if (!window.confirm(`确认发送导航目标 X=${x.toFixed(2)} m, Y=${y.toFixed(2)} m？\n场地已清空，手在电机开关旁。`)) return;
   try {
     await sendCommand({ action: "goal", x, y, yaw, safety_confirmed: true });
@@ -890,6 +909,7 @@ async function sendInitialPose() {
     toast("初始位姿无效", "error");
     return;
   }
+  if (!insideMap({x, y})) return toast("初始位置超出地图范围", "warn");
   try {
     await sendCommand({
       action: "initial_pose",
@@ -955,6 +975,10 @@ async function cancelGoal() {
 }
 
 async function runOperation(action, label, confirmation) {
+  if (["mapping_start", "navigation_start"].includes(action) && !els.safetyConfirm.checked) {
+    toast("启动前请先确认场地清空且手在电机开关旁", "warn");
+    return;
+  }
   if (confirmation && !window.confirm(confirmation)) return;
   try {
     const result = await sendCommand({ action });
@@ -1038,7 +1062,39 @@ async function saveMap() {
   }
 }
 
+function insideMap({x, y}) {
+  const m = ui.map;
+  if (!m) return false;
+  const c = Math.cos(m.originYaw), s = Math.sin(m.originYaw);
+  const dx = x - m.originX, dy = y - m.originY;
+  const u = dx*c + dy*s, v = dy*c - dx*s;
+  return u >= 0 && v >= 0 && u < m.width*m.resolution && v < m.height*m.resolution;
+}
+
+function showPanel(name) {
+  const panel = document.querySelector(".control-panel");
+  if (ui.driveTimer) stopManualDrive(true);
+  panel.dataset.panel = name;
+  panel.scrollTop = 0;
+  for (const button of document.querySelectorAll("[data-tab]")) {
+    button.setAttribute("aria-pressed",String(button.dataset.tab === name));
+  }
+}
+
+function setupPanels() {
+  for (const button of document.querySelectorAll("[data-tab]")) {
+    button.addEventListener("click", () => showPanel(button.dataset.tab));
+  }
+  for (const [id, factor] of [["zoomIn", 1.35], ["zoomOut", 1/1.35]]) {
+    $(id).addEventListener("click", () => {
+      view.scale = Math.min(600, Math.max(1, view.scale*factor));
+      ui.renderDirty = true;
+    });
+  }
+}
+
 function setupInteractions() {
+  setupPanels();
   let resizeQueued = false;
   const observer = new ResizeObserver(() => {
     if (resizeQueued) return;
@@ -1139,6 +1195,11 @@ function setupInteractions() {
       ui.pointerMoved = true;
     }
     if (!ui.pointerMoved) return;
+    if (ui.tool !== "pan") {
+      ui.dragLast = point;
+      ui.renderDirty = true;
+      return;
+    }
     view.cx -= dx / view.scale;
     view.cy += dy / view.scale;
     view.ready = true;
@@ -1148,10 +1209,16 @@ function setupInteractions() {
 
   canvas.addEventListener("pointerup", (event) => {
     const point = pointFromEvent(event);
-    const world = screenToWorld(point.sx, point.sy);
+    if (!ui.dragging) return;
+    const world = screenToWorld(ui.dragStart.sx, ui.dragStart.sy);
     ui.dragging = false;
     canvas.classList.remove("is-dragging");
-    if (ui.pointerMoved) return;
+    if (ui.tool === "pan" || !ui.map) return;
+    if (!insideMap(world)) return toast("选点超出地图范围", "warn");
+    if (ui.pointerMoved) {
+      els.targetYaw.value = (Math.atan2(ui.dragStart.sy-point.sy,point.sx-ui.dragStart.sx)*180/Math.PI).toFixed(1);
+    }
+    showPanel(ui.tool === "initial" ? "pose" : "nav");
     setCoordinateInputs(world.x, world.y);
     if (ui.tool === "goal") {
       ui.pendingGoal = { x: world.x, y: world.y, yaw: Number(els.targetYaw.value) * Math.PI / 180 };
@@ -1271,9 +1338,9 @@ async function bootstrap() {
   updateClock();
   window.setInterval(updateClock, 1000);
   requestAnimationFrame(animationLoop);
+  if (location.protocol === "file:") return;
   startHeartbeat();
   connectWebSocket();
 }
 
 bootstrap();
-

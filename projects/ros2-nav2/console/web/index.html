@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="color-scheme" content="dark">
+  <meta name="color-scheme" content="light">
   <title>EVI Nav2 Mission Console</title>
   <link rel="stylesheet" href="/styles.css">
 </head>
@@ -15,8 +15,8 @@
           <svg viewBox="0 0 24 24"><path d="M4.9 19.1C1 15.2 1 8.8 4.9 4.9M7.8 16.2a6 6 0 0 1 0-8.5M12 12h.01M16.2 7.8a6 6 0 0 1 0 8.5M19.1 4.9C23 8.8 23 15.2 19.1 19.1"/></svg>
         </span>
         <div class="brand-copy">
-          <strong>EVI MISSION CONTROL</strong>
-          <span>NAV2 / LOCALIZATION / MAPPING</span>
+          <strong>EdgeVision</strong>
+          <span>导航控制台</span>
         </div>
       </div>
 
@@ -24,10 +24,13 @@
         <span class="status-pill" id="wsPill"><i></i><b>WS</b><em>CONNECTING</em></span>
         <span class="status-pill" id="rosPill"><i></i><b>ROS</b><em>WAITING</em></span>
         <span class="status-pill" id="navPill"><i></i><b>NAV</b><em>IDLE</em></span>
-        <span class="frame-pill">FRAME <b id="frameLabel">map</b></span>
+        <span class="frame-pill">坐标系 <b id="frameLabel">map</b></span>
       </div>
 
-      <div class="topbar-right">
+      <div class="topbar-right"><button class="mode-button mode-button-stop" id="quickStopButton" type="button">
+              <svg viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12"/></svg>
+              <span>安全停止<small>零速、取消目标、停止栈</small></span>
+            </button>
         <button class="icon-button" id="helpButton" type="button" aria-label="打开使用说明" title="使用说明">
           <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.6 9a2.5 2.5 0 0 1 4.8 1c0 1.7-2.4 2-2.4 3.6M12 17h.01"/></svg>
         </button>
@@ -42,7 +45,15 @@
     </header>
 
     <main class="workspace">
-      <nav class="toolrail" aria-label="地图工具">
+
+
+      <section class="map-panel" aria-label="Nav2 地图">
+        <div class="map-heading">
+          <div>
+            <span class="eyebrow">NAV2</span>
+            <strong>导航地图</strong>
+          </div>
+          <nav class="toolrail" aria-label="地图工具">
         <button class="tool-button is-active" id="panTool" type="button" data-tool="pan" aria-pressed="true" aria-label="平移地图" title="平移地图">
           <svg viewBox="0 0 24 24"><path d="M18 11V6a2 2 0 0 0-4 0v5M14 10V4a2 2 0 0 0-4 0v6M10 10.5V6a2 2 0 0 0-4 0v8M18 8a2 2 0 1 1 4 0v6a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.9-6-2.4L1.5 14.1a2.1 2.1 0 0 1 3-3L6 12.5"/></svg>
         </button>
@@ -56,31 +67,23 @@
         <button class="tool-button" id="fitTool" type="button" aria-label="适应地图" title="适应地图">
           <svg viewBox="0 0 24 24"><path d="M8 3H3v5M16 3h5v5M8 21H3v-5M21 16v5h-5"/><path d="m9 9 6 6M15 9l-6 6"/></svg>
         </button>
-        <button class="tool-button" id="centerTool" type="button" aria-label="跟随机器人" title="跟随机器人">
+        <button class="tool-button" id="centerTool" type="button" aria-label="居中机器人" title="居中机器人">
           <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/></svg>
         </button>
         <span class="tool-separator"></span>
         <button class="tool-button" id="cancelGoalTool" type="button" aria-label="取消导航目标" title="取消导航目标">
           <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m9 9 6 6M15 9l-6 6"/></svg>
         </button>
-      </nav>
-
-      <section class="map-panel" aria-label="Nav2 地图">
-        <div class="map-heading">
-          <div>
-            <span class="eyebrow">MAP / NAVIGATION</span>
-            <strong>全局地图与实时态势</strong>
-          </div>
-          <div class="map-heading-stats">
-            <span>POSE <b id="poseAge">--</b></span>
-            <span>SCAN <b id="scanAge">--</b></span>
-            <span>MAP <b id="mapAge">--</b></span>
+      </nav><div class="map-heading-stats">
+            <span>位姿 <b id="poseAge">--</b></span>
+            <span>雷达 <b id="scanAge">--</b></span>
+            <span>地图 <b id="mapAge">--</b></span>
           </div>
         </div>
 
         <div class="operation-strip" id="operationBanner">
           <span><b>当前模式</b> 正在检查 ROS2 状态</span>
-          <button id="inlineHelpButton" type="button">查看使用说明</button>
+          <button id="inlineHelpButton" type="button">操作说明</button>
         </div>
 
         <div class="map-stage" id="mapStage">
@@ -92,18 +95,18 @@
           </div>
 
           <div class="map-float map-float-right">
-            <label class="layer-toggle"><input id="layerMap" type="checkbox" checked><span>MAP</span></label>
-            <label class="layer-toggle"><input id="layerScan" type="checkbox" checked><span>SCAN</span></label>
-            <label class="layer-toggle"><input id="layerPaths" type="checkbox" checked><span>PATHS</span></label>
-            <label class="layer-toggle"><input id="layerFootprint" type="checkbox" checked><span>ROBOT</span></label>
+            <label class="layer-toggle"><input id="layerMap" type="checkbox" checked><span>地图</span></label>
+            <label class="layer-toggle"><input id="layerScan" type="checkbox" checked><span>雷达</span></label>
+            <label class="layer-toggle"><input id="layerPaths" type="checkbox" checked><span>路径</span></label>
+            <label class="layer-toggle"><input id="layerFootprint" type="checkbox" checked><span>小车</span></label>
           </div>
 
           <div class="map-legend">
-            <span><i class="legend-free"></i>FREE</span>
-            <span><i class="legend-occupied"></i>OCCUPIED</span>
-            <span><i class="legend-scan"></i>SCAN</span>
-            <span><i class="legend-global"></i>GLOBAL</span>
-            <span><i class="legend-local"></i>LOCAL</span>
+            <span><i class="legend-free"></i>可通行</span>
+            <span><i class="legend-occupied"></i>占用</span>
+            <span><i class="legend-scan"></i>雷达</span>
+            <span><i class="legend-global"></i>全局路径</span>
+            <span><i class="legend-local"></i>局部路径</span>
           </div>
 
           <div class="raw-scan-panel is-hidden" id="rawScanPanel">
@@ -111,17 +114,24 @@
             <span>RAW LIDAR / <b id="rawScanFrame">laser</b></span>
           </div>
 
-          <div class="map-empty" id="mapEmpty">
+          <div class="zoom"><button id="zoomIn" title="放大">+</button><button id="zoomOut" title="缩小">−</button></div>
+<div class="map-empty" id="mapEmpty">
             <span class="map-empty-grid"></span>
             <strong>等待 /map</strong>
             <small>连接 ROS2 地图后自动适配视野</small>
           </div>
         </div>
+      <div class="readings"><div>机器人位姿 · m / °<strong id="livePose">—</strong></div><div>线速度 · m/s<strong id="liveV">—</strong></div><div>角速度 · rad/s<strong id="liveW">—</strong></div><div>雷达点数<strong id="livePoints">—</strong></div><div>地图分辨率<strong id="liveRes">—</strong></div></div>
       </section>
 
-      <aside class="control-panel" aria-label="任务控制">
-        <section class="control-section quick-mode-section">
-          <div class="section-title"><span>QUICK MODE</span><b id="quickModeState">STANDBY</b></div>
+      <aside class="control-panel" data-panel="nav" aria-label="任务控制">
+        <div class="tabs" aria-label="控制面板"><button data-tab="nav" aria-pressed="true">导航</button><button data-tab="pose">定位</button><button data-tab="drive">建图</button><button data-tab="monitor">监测</button></div>
+<div class="actions"><label class="safety-check">
+            <input id="safetyConfirm" type="checkbox">
+            <span>场地已清空，手在电机开关旁</span>
+          </label></div>
+<section class="control-section quick-mode-section">
+          <div class="section-title"><span>运行模式</span><b id="quickModeState">STANDBY</b></div>
           <div class="quick-mode-grid">
             <button class="mode-button" id="quickMappingButton" type="button">
               <svg viewBox="0 0 24 24"><path d="m3 6 6-3 6 3 6-3v15l-6 3-6-3-6 3V6Z"/><path d="M9 3v15M15 6v15"/></svg>
@@ -131,23 +141,20 @@
               <svg viewBox="0 0 24 24"><path d="m3 11 18-8-8 18-2-8-8-2Z"/></svg>
               <span>导航模式<small>启动地图、AMCL 和 Nav2</small></span>
             </button>
-            <button class="mode-button mode-button-stop" id="quickStopButton" type="button">
-              <svg viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12"/></svg>
-              <span>安全停止<small>零速、取消目标、停止栈</small></span>
-            </button>
+
           </div>
           <p class="quick-mode-help" id="quickModeHelp">先勾选安全确认，再选择建图模式或导航模式。</p>
         </section>
 
         <section class="control-section mission-section">
           <div class="section-title">
-            <span>NAVIGATION TARGET</span>
+            <span>目标坐标</span>
             <b id="missionMode">IDLE</b>
           </div>
-          <div class="coordinate-fields">
+          <p class="tip">选择图钉或准星，按下选点，拖动设置朝向。</p><div class="coordinate-fields">
             <label><span>X / m</span><input id="targetX" type="number" step="0.01" value="0"></label>
             <label><span>Y / m</span><input id="targetY" type="number" step="0.01" value="0"></label>
-            <label><span>YAW / °</span><input id="targetYaw" type="number" step="1" value="0"></label>
+            <label><span>航向 / °</span><input id="targetYaw" type="number" step="1" value="0"></label>
           </div>
           <div class="target-actions">
             <button class="primary-button" id="sendGoalButton" type="button" disabled>
@@ -159,14 +166,11 @@
               设为初始位姿
             </button>
           </div>
-          <label class="safety-check">
-            <input id="safetyConfirm" type="checkbox">
-            <span>场地已清空，手在电机开关旁</span>
-          </label>
+
         </section>
 
         <section class="control-section localization-section">
-          <div class="section-title"><span>LOCALIZATION</span><b id="localizationQuality">WAITING</b></div>
+          <div class="section-title"><span>定位校准</span><b id="localizationQuality">WAITING</b></div>
           <div class="localization-actions">
             <button class="secondary-button" id="originPresetButton" type="button">
               <svg viewBox="0 0 24 24"><path d="M12 3v18M3 12h18"/><circle cx="12" cy="12" r="3"/></svg>
@@ -202,7 +206,7 @@
         </section>
 
         <section class="control-section manual-drive-section is-disabled" id="manualDriveSection">
-          <div class="section-title"><span>MANUAL DRIVE</span><b id="manualDriveState">LOCKED</b></div>
+          <div class="section-title"><span>手动控制</span><b id="manualDriveState">LOCKED</b></div>
           <label class="drive-speed">
             <span>低速 <b id="driveSpeedValue">0.08 m/s</b></span>
             <input id="driveSpeed" type="range" min="0.03" max="0.12" step="0.01" value="0.08">
@@ -224,16 +228,16 @@
           <p>按住方向键移动，松开或离开页面会自动发零速。</p>
         </section>
 
-        <section class="control-section">
-          <div class="section-title"><span>MISSION STATUS</span><b id="goalResult">--</b></div>
+        <section class="control-section progress-section">
+          <div class="section-title"><span>任务进度</span><b id="goalResult">--</b></div>
           <div class="progress-track"><span id="goalProgress"></span></div>
           <div class="metric-list">
-            <div><span>ROBOT POSE</span><b id="robotPose">-- / -- / --°</b></div>
-            <div><span>DISTANCE LEFT</span><b id="distanceRemaining">-- m</b></div>
-            <div><span>ETA</span><b id="etaValue">-- s</b></div>
-            <div><span>RECOVERIES</span><b id="recoveries">0</b></div>
-            <div><span>ACTION SERVER</span><b id="actionServerState">WAITING</b></div>
-            <div><span>LINEAR / ANGULAR</span><b id="velocityValue">0.000 / 0.000</b></div>
+            <div><span>机器人位姿</span><b id="robotPose">-- / -- / --°</b></div>
+            <div><span>剩余距离</span><b id="distanceRemaining">-- m</b></div>
+            <div><span>预计剩余时间</span><b id="etaValue">-- s</b></div>
+            <div><span>恢复次数</span><b id="recoveries">0</b></div>
+            <div><span>导航服务</span><b id="actionServerState">WAITING</b></div>
+            <div><span>线速度 / 角速度</span><b id="velocityValue">0.000 / 0.000</b></div>
           </div>
           <button class="danger-button wide-button" id="cancelGoalButton" type="button">
             <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m9 9 6 6M15 9l-6 6"/></svg>
@@ -241,8 +245,8 @@
           </button>
         </section>
 
-        <section class="control-section">
-          <div class="section-title"><span>STACK OPERATIONS</span><b id="stackMode">STANDBY</b></div>
+        <section class="control-section stack-section">
+          <div class="section-title"><span>进程与地图</span><b id="stackMode">STANDBY</b></div>
           <div class="operation-grid">
             <button class="operation-button" id="mappingStartButton" type="button">
               <svg viewBox="0 0 24 24"><path d="m3 6 6-3 6 3 6-3v15l-6 3-6-3-6 3V6Z"/><path d="M9 3v15M15 6v15"/></svg>
@@ -269,12 +273,9 @@
             </button>
           </div>
         </section>
-      </aside>
-    </main>
-
-    <section class="bottom-deck" aria-label="辅助信息">
+      <section class="bottom-deck" aria-label="辅助信息">
       <section class="camera-panel">
-        <div class="section-title"><span>VISION LINK</span><b id="cameraState">WAITING</b></div>
+        <div class="section-title"><span>相机画面</span><b id="cameraState">WAITING</b></div>
         <div class="camera-view">
           <img id="cameraFeed" alt="机器人相机实时画面">
           <div class="camera-empty" id="cameraEmpty">
@@ -287,25 +288,25 @@
       </section>
 
       <section class="telemetry-panel">
-        <div class="section-title"><span>LIVE TELEMETRY</span><b id="telemetryRate">20 HZ</b></div>
+        <div class="section-title"><span>传感器与通信</span><b id="telemetryRate">20 HZ</b></div>
         <div class="telemetry-grid">
           <div class="telemetry-item">
-            <span>MAP CELLS</span>
+            <span>地图栅格</span>
             <strong id="mapCells">--</strong>
             <small id="mapResolution">-- m/cell</small>
           </div>
           <div class="telemetry-item">
-            <span>SCAN POINTS</span>
+            <span>雷达点数</span>
             <strong id="scanPoints">0</strong>
             <small id="scanLatency">age -- ms</small>
           </div>
           <div class="telemetry-item">
-            <span>WS PAYLOAD</span>
+            <span>消息速率</span>
             <strong id="wsRate">0</strong>
             <small>msg/s</small>
           </div>
           <div class="telemetry-item">
-            <span>SERVER UPTIME</span>
+            <span>服务时长</span>
             <strong id="serverUptime">--</strong>
             <small>console process</small>
           </div>
@@ -318,12 +319,15 @@
       </section>
 
       <section class="event-panel">
-        <div class="section-title"><span>EVENT STREAM</span><b>LIVE</b></div>
+        <div class="section-title"><span>运行日志</span><b>LIVE</b></div>
         <div class="event-list" id="eventList">
           <div class="event-empty">等待事件</div>
         </div>
       </section>
-    </section>
+    </section></aside>
+    </main>
+
+
 
     <footer class="footer">
       <span id="footerMessage">NAV CONSOLE / READY</span>
@@ -355,9 +359,9 @@
     <section class="help-section">
       <h3>地图怎么操作</h3>
       <ol>
-        <li>拖动地图：选择左侧手形工具后拖动，或直接拖动空白区域。</li>
-        <li>缩放：鼠标滚轮；适应全图：左侧四角图标。</li>
-        <li>选目标：点击地图图钉工具，再点击地图位置。</li>
+        <li>拖动地图：选择上方手形工具后拖动，平移不会改写目标。</li>
+        <li>缩放：使用滚轮或加减按钮缩放。点击四角图标适应全图。</li>
+        <li>选目标：点击图钉工具，按下选点，拖动指定朝向。</li>
         <li>设初始位姿：点击十字准星工具，再点击机器人实际位置。</li>
       </ol>
     </section>
@@ -365,8 +369,8 @@
     <section class="help-section">
       <h3>第一次导航的顺序</h3>
       <ol>
-        <li>修好 `/dev/wheeltec_controller` 底盘别名。</li>
-        <li>点击右侧“启动导航”，等待 `ACTION SERVER READY`。</li>
+        <li>核对底盘连接与当前地图，确认地图对应实际场地。</li>
+        <li>确认场地安全并勾选确认，选择导航模式，等待导航服务就绪。</li>
         <li>确认车在实际建图起点后，点击“A4 起点 0,0,0”。</li>
         <li>点击“设为初始位姿”，等待 LOCALIZATION 变为 GOOD。</li>
         <li>选择导航目标，勾选安全确认，再点“发送导航目标”。</li>
@@ -383,4 +387,3 @@
   <script src="/app.js" defer></script>
 </body>
 </html>
-

@@ -15,6 +15,8 @@ vm.runInNewContext(code + `
   ui.map={width:100,height:40,resolution:.1,originX:1,originY:2,originYaw:Math.PI/2};
   fitMap();
   check('rotated-center', Math.abs(view.cx+1)<1e-6 && Math.abs(view.cy-7)<1e-6);
+  check('rotated-bounds',insideMap({x:-1,y:7}) && !insideMap({x:2,y:7}));
+  check('upper-bound',!insideMap({x:1,y:12}));
   const pt=worldToScreen(2,3), back=screenToWorld(pt.x,pt.y);
   check('roundtrip',Math.hypot(back.x-2,back.y-3)<1e-6);
   ui.receivedAt=1000;
