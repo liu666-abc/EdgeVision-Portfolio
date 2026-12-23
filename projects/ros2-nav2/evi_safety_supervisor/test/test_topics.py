@@ -8,7 +8,8 @@ import rclpy
 from ament_index_python.packages import get_package_prefix, get_package_share_directory
 from geometry_msgs.msg import Twist
 from sensor_msgs.msg import LaserScan
-from std_msgs.msg import String
+from std_msgs.msg import String, Float32
+import math
 from rclpy.qos import qos_profile_sensor_data
 
 
@@ -21,6 +22,8 @@ def test_isolated_pipeline():
     rclpy.init()
     n = rclpy.create_node('probe', namespace=ns)
     states, speeds = [], []
+    ranges = []
+    n.create_subscription(Float32, 'evi/front_distance_m', lambda m: ranges.append(m.data), 10)
     n.create_subscription(String, 'evi/safety_state', lambda m: states.append(m.data), 10)
     n.create_subscription(Twist, 'cmd_vel', lambda m: speeds.append(m), 10)
     laser = n.create_publisher(LaserScan, 'scan', qos_profile_sensor_data)
@@ -35,6 +38,7 @@ def test_isolated_pipeline():
 
     def check(reason, distance=None, send=True):
         states.clear()
+        ranges.clear()
         speeds.clear()
         until = time.monotonic() + 4
         expected = cmd if reason == 'CLEAR' else Twist()
@@ -47,7 +51,9 @@ def test_isolated_pipeline():
             if send:
                 raw.publish(cmd)
             rclpy.spin_once(n, timeout_sec=0.025)
-            if states[-3:] == [reason]*3 and speeds[-3:] == [expected]*3:
+            correct = ranges and (math.isnan(ranges[-1]) if distance is None or math.isnan(distance)
+                                  else math.isclose(ranges[-1], distance, abs_tol=1e-5))
+            if correct and states[-3:] == [reason]*3 and speeds[-3:] == [expected]*3:
                 return
         raise AssertionError((reason, states[-3:], speeds[-1:]))
 

@@ -843,18 +843,65 @@ function goalReady() {
     && ui.map && freshPose() && freshScan() && ui.scene?.scan_transformed);
 }
 
+function driveStatus() {
+  return ui.telemetry?.ros_connected && performance.now() - ui.receivedAt < 300
+    ? ui.telemetry.drive || {} : {};
+}
+
+function renderDrive() {
+  const d = driveStatus();
+  const labels = {
+    CLEAR:"前方可通行", OBSTACLE:"障碍停车", NO_SCAN:"等待雷达", INVALID_SCAN:"雷达无效",
+    SCAN_TIMEOUT:"雷达超时", NO_CMD:"等待指令", CMD_TIMEOUT:"指令超时", INVALID_CMD:"指令无效",
+    REVERSE_UNSUPPORTED:"禁止倒车", SPIN_UNSUPPORTED:"禁止原地转向",
+    ARMED:"已解锁", LOCKED:"已锁定", LOST:"输入中断", INVALID:"输入无效",
+    MANUAL:"手动", WAIT_MANUAL:"等待手动", NAV:"导航", WAIT_NAV:"等待导航",
+    DISARMED:"未选择", STOPPED:"已停止", RELEASED:"已松开", MANUAL_TIMEOUT:"手动超时", NAV_TIMEOUT:"导航超时"
+  };
+  $("driveSafety").textContent = labels[d.safety] || "状态未知";
+  $("driveSafety").style.color = d.safety === "CLEAR" ? "#096d69" : "#a64018";
+  $("driveRange").textContent = Number.isFinite(d.distance) ? (100*d.distance).toFixed(1)+" cm" : "—";
+  $("driveOwner").textContent = labels[d.control] || "—";
+  $("driveGuard").textContent = labels[d.guard] || "—";
+  const idle = ["DISARMED","STOPPED","RELEASED","MANUAL_TIMEOUT","NAV_TIMEOUT"].includes(d.control);
+  const ready = d.enabled && idle && d.safety === "CLEAR" && Number.isFinite(d.distance)
+    && els.safetyConfirm.checked && ui.mappingRunning !== ui.navigationRunning;
+  document.querySelector('[data-control="arm"]').disabled = !(ready && d.guard === "LOCKED");
+  document.querySelector('[data-control="nav"]').disabled = !(ready && ui.navigationRunning && d.guard === "ARMED");
+  $("driveHint").textContent = !d.control || !d.guard || !d.safety ? "安全链路未就绪"
+    : !d.enabled ? "仅监测 · 网页授权未启用"
+    : ui.mappingRunning ? "解锁后按住方向键申请手动控制，松开即释放" : "解锁后单独申请导航控制权";
+}
+
+async function requestControl(target) {
+  if (target === "lock") {
+    stopManualDrive(false);
+    els.safetyConfirm.checked = false;
+  }
+  try {
+    await sendCommand({action:"drive_control", target, safety_confirmed:els.safetyConfirm.checked});
+    if (target !== "manual") toast("请求已提交，请核对控制权和输出保护状态", "info");
+  } catch (error) {
+    stopManualDrive(false);
+    toast(error.message, "error");
+  }
+}
+
 function updateSafetyButton() {
+  renderDrive();
   const actionReady = goalReady();
   els.sendGoalButton.disabled = !els.safetyConfirm.checked || !actionReady;
   updateManualDriveState();
 }
 
 function updateManualDriveState() {
-  const enabled = ui.mappingRunning && els.safetyConfirm.checked && freshScan();
+  const d = driveStatus();
+  const enabled = ui.mappingRunning && els.safetyConfirm.checked && freshScan()
+    && d.enabled && d.guard === "ARMED" && d.safety === "CLEAR" && Number.isFinite(d.distance);
   els.manualDriveSection.classList.toggle("is-disabled", !enabled);
   els.manualDriveState.textContent = enabled ? "ENABLED" : "LOCKED";
   els.manualDriveState.style.color = enabled ? "var(--green)" : "var(--muted)";
-  if (!enabled) stopManualDrive(false);
+  if (!enabled && ui.driveTimer) stopManualDrive(true);
 }
 
 async function sendCommand(payload) {
@@ -1016,6 +1063,8 @@ async function sendTeleop(kind) {
 }
 
 function startManualDrive(kind, button) {
+  const d = driveStatus();
+  if (!d.enabled || d.guard !== "ARMED" || d.safety !== "CLEAR" || !Number.isFinite(d.distance)) return;
   if (!freshScan()) {
     toast("雷达未更新，遥控已锁定", "warn");
     return;
@@ -1031,8 +1080,16 @@ function startManualDrive(kind, button) {
   stopManualDrive(false);
   ui.driveKind = kind;
   button?.classList.add("is-held");
-  sendTeleop(kind);
-  ui.driveTimer = window.setInterval(() => sendTeleop(kind), 100);
+  const started = performance.now();
+  requestControl("manual");
+  ui.driveTimer = window.setInterval(() => {
+    const live = driveStatus();
+    if (live.guard !== "ARMED" || live.safety !== "CLEAR" || !els.safetyConfirm.checked) {
+      stopManualDrive(true);
+    } else if (["WAIT_MANUAL","MANUAL"].includes(live.control)) {
+      sendTeleop(kind);
+    } else if (performance.now() - started > 300) stopManualDrive(true);
+  }, 100);
 }
 
 function stopManualDrive(sendZero = true) {
@@ -1129,6 +1186,10 @@ function setupInteractions() {
     button.addEventListener("click", () => nudgePose(button.dataset.nudge));
   }
   els.safetyConfirm.addEventListener("change", updateSafetyButton);
+  for (const button of document.querySelectorAll("[data-control]")) {
+    button.addEventListener("click", () => requestControl(button.dataset.control));
+  }
+  window.setInterval(renderDrive, 100);
   els.quickMappingButton.addEventListener("click", () => runOperation("mapping_start", "进入建图模式"));
   els.quickNavigationButton.addEventListener("click", () => runOperation("navigation_start", "进入导航模式"));
   els.quickStopButton.addEventListener("click", () => runOperation("safe_stop", "安全停止", "确认取消目标、发送零速并停止当前机器人栈？"));

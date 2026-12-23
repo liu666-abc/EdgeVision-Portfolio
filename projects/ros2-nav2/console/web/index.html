@@ -130,6 +130,20 @@
             <input id="safetyConfirm" type="checkbox">
             <span>场地已清空，手在电机开关旁</span>
           </label></div>
+          <section class="drive-watch" aria-label="安全监护">
+            <div><strong>安全监护</strong><span id="driveSafety">等待数据</span></div>
+            <div class="drive-metrics">
+              <span>前方最近<b id="driveRange">—</b></span>
+              <span>控制权<b id="driveOwner">—</b></span>
+              <span>输出保护<b id="driveGuard">—</b></span>
+            </div>
+            <div class="drive-buttons">
+              <button data-control="arm" disabled>解除锁定</button>
+              <button data-control="nav" disabled>导航接管</button>
+              <button data-control="lock">停止并锁定</button>
+            </div>
+            <small id="driveHint">等待安全链路</small>
+          </section>
 <section class="control-section quick-mode-section">
           <div class="section-title"><span>运行模式</span><b id="quickModeState">STANDBY</b></div>
           <div class="quick-mode-grid">

@@ -78,6 +78,16 @@ label{cursor:pointer}
 .readings div+div{border-left:1px solid var(--line)}
 .readings strong{font:600 16px var(--mono);color:var(--text);display:block;margin-top:5px}
 .control-panel{overflow-y:auto;scrollbar-width:thin;scrollbar-color:#c9d6e6 transparent}
+.drive-watch{margin:12px;padding:12px;background:#f3f7fb;border:1px solid #dce5ef;border-radius:12px;font-size:13px}
+.drive-watch>div:first-child{display:flex;justify-content:space-between;color:#243a52}
+#driveSafety{color:#a64018;font-weight:650}
+.drive-metrics,.drive-buttons{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;margin-top:10px}
+.drive-watch small,.drive-metrics{color:#546981;font-size:12px}
+.drive-metrics b{display:block;color:#172e49;font-size:14px;margin-top:3px;font-variant-numeric:tabular-nums}
+.drive-buttons button{padding:8px 1px;font-size:12px;border:1px solid #c6d6e6;border-radius:7px;background:white;color:#125b64}
+.drive-buttons button:last-child{background:#a72e29;color:white;border-color:#a72e29}
+.drive-buttons button:disabled{opacity:.5;cursor:not-allowed}
+.drive-watch small{display:block;margin-top:8px}
 .tabs{position:sticky;top:0;background:white;display:flex;z-index:2;border-bottom:1px solid var(--line);padding:0 10px}
 .tabs button{flex:1;padding:17px 0;border:0;border-radius:0;border-bottom:3px solid transparent;color:var(--muted)}
 .tabs [aria-pressed=true]{border-color:var(--cyan);color:var(--cyan)}

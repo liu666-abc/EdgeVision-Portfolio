@@ -244,6 +244,7 @@ class StateStore:
         self._scene_revision = 0
         self._status_revision = 0
         self._telemetry_revision = 0
+        self._drive = {}
         self._last_scan_monotonic = 0.0
         self._last_amcl_monotonic = 0.0
         self._last_path_monotonic = 0.0
@@ -487,10 +488,16 @@ class StateStore:
             return None
         return round((time.monotonic() - timestamp) * 1000.0, 1)
 
+    def set_drive(self, drive):
+        with self._lock:
+            self._drive = drive if isinstance(drive, dict) else {}
+
     def snapshot_telemetry(self) -> dict[str, Any]:
         with self._lock:
             return {
                 "type": "telemetry",
+                "drive": self._drive if self._ros_connected and
+                0 < self._drive.get('expires', 0) - time.monotonic() <= .15 else {},
                 "revision": self._telemetry_revision,
                 "server_time": time.strftime("%Y-%m-%dT%H:%M:%S%z"),
                 "uptime_s": round(time.monotonic() - self._started_monotonic, 1),
@@ -1029,7 +1036,7 @@ class RosBridge:
                     10,
                 )
                 from manual_input import ManualInput
-                self.manual = ManualInput(self)
+                self.manual = ManualInput(self, config.get('guarded_controls'))
                 self.global_localization_client = self.create_client(
                     Empty,
                     "/reinitialize_global_localization",
@@ -1072,6 +1079,7 @@ class RosBridge:
                         state.update_nav(server_ready=False)
                     self.process_commands()
                     self.manual.poll()
+                    state.set_drive(self.manual.snapshot())
                     time.sleep(0.05)
 
             def on_map(self, msg: OccupancyGrid) -> None:
@@ -1264,6 +1272,8 @@ class RosBridge:
                             self.cancel_goal()
                         elif action == "zero_velocity":
                             self.manual.stop()
+                        elif action == "drive_control":
+                            self.manual.request(command)
                         elif action == "guarded_manual":
                             self.manual.send(command)
                         elif action == "enable_navigation":
@@ -1600,6 +1610,7 @@ class RosBridgeProcess:
             return
 
         if event_type == "telemetry":
+            self.state.set_drive(event.get("drive"))
             pose = event.get("pose")
             if isinstance(pose, dict):
                 try:
@@ -1785,6 +1796,22 @@ def create_app(
         if not action:
             return web.json_response({"ok": False, "error": "missing action"}, status=400)
         try:
+            if action == "drive_control":
+                target = payload.get("target")
+                if target not in ('lock', 'arm', 'manual', 'nav'):
+                    return web.json_response({"ok": False, "error": "unknown target"}, status=400)
+                if bridge is None:
+                    return web.json_response({"ok": False, "error": "桥接不可用"}, status=503)
+                if target != 'lock':
+                    mapping = manager.is_running("mapping_start")
+                    nav = manager.is_running("navigation_start")
+                    if (config.get("guarded_controls") is not True or
+                            payload.get("safety_confirmed") is not True or mapping == nav or
+                            (target == 'manual' and not mapping) or (target == 'nav' and not nav)):
+                        return web.json_response({"ok": False, "error": "未授权或模式不匹配"}, status=409)
+                bridge.submit(dict(action=action, target=target, sent_at=time.monotonic(),
+                                   confirmed=payload.get("safety_confirmed") is True))
+                return web.json_response({"ok": True, "queued": True}, status=202)
             if action in ("goal", "initial_pose"):
                 x = _finite_float(payload.get("x"), "x")
                 y = _finite_float(payload.get("y"), "y")

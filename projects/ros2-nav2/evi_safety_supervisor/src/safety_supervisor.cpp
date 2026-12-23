@@ -2,6 +2,7 @@
 #include <memory>
 #include <rclcpp/rclcpp.hpp>
 #include <std_msgs/msg/string.hpp>
+#include <std_msgs/msg/float32.hpp>
 #include "evi_safety_supervisor/gate.hpp"
 
 using namespace std::chrono_literals;
@@ -19,6 +20,7 @@ class Supervisor final : public rclcpp::Node {
     return declare_parameter<double>(name, value, d);
   }
   Gate gate;
+  rclcpp::Publisher<std_msgs::msg::Float32>::SharedPtr front;
   rclcpp::Publisher<Twist>::SharedPtr output;
   rclcpp::Publisher<State>::SharedPtr state;
   rclcpp::Subscription<Scan>::SharedPtr scans;
@@ -32,6 +34,7 @@ public:
     param("front_half_angle_deg", 30.0)}) {
     output = create_publisher<Twist>("cmd_vel", 1);
     state = create_publisher<State>("evi/safety_state", 1);
+    front = create_publisher<std_msgs::msg::Float32>("evi/front_distance_m", 1);
     scans = create_subscription<Scan>("scan", rclcpp::SensorDataQoS().keep_last(1),
       [this](Scan::ConstSharedPtr s) {
         const auto &stamp = s->header.stamp;
@@ -47,11 +50,15 @@ public:
     if (std::string(commands->get_topic_name()) == output->get_topic_name())
       throw std::invalid_argument("Velocity feedback loop");
     timer = create_wall_timer(50ms, [this]() {
-      const auto d = gate.tick(seconds());
+      const double t = seconds();
+      const auto d = gate.tick(t);
       output->publish(d.velocity);
       State msg;
       msg.data = d.state;
       state->publish(msg);
+      std_msgs::msg::Float32 range;
+      range.data = gate.front_distance(t);
+      front->publish(range);
     });
   }
 };

@@ -8,7 +8,7 @@ from aiohttp.test_utils import TestClient, TestServer
 import rclpy
 from rclpy.executors import SingleThreadedExecutor
 from geometry_msgs.msg import Twist
-from std_msgs.msg import String
+from std_msgs.msg import String, Float32
 from std_srvs.srv import Trigger
 
 import server
@@ -17,6 +17,7 @@ from ros_bridge_process import BridgeNode
 
 async def exercise(embedded):
     cfg = server._load_config(Path(__file__).with_name('config.example.json'))
+    cfg['guarded_controls'] = True
     state = server.StateStore(cfg)
     transport = server.RosBridge(state, cfg)
     node = transport._make_node() if embedded else BridgeNode(cfg)
@@ -35,6 +36,14 @@ async def exercise(embedded):
     observer.create_subscription(Twist, '/cmd_vel_manual', received.append, 10)
     ctrl = observer.create_publisher(String, '/evi/control_state', 1)
     guard = observer.create_publisher(String, '/evi_drive/guard_state', 1)
+    safety = observer.create_publisher(String, '/evi/safety_state', 1)
+    distance = observer.create_publisher(Float32, '/evi/front_distance_m', 1)
+    approvals = []
+    def approve(request, response):
+        approvals.append('manual')
+        response.success = True
+        return response
+    observer.create_service(Trigger, '/evi/enable_manual', approve)
     for name in ('/evi/stop', '/evi_drive/disarm'):
         def callback(request, response, key=name):
             stops.append(key)
@@ -50,6 +59,8 @@ async def exercise(embedded):
     def ready(mode='WAIT_MANUAL', lock='ARMED'):
         ctrl.publish(String(data=mode))
         guard.publish(String(data=lock))
+        safety.publish(String(data='CLEAR'))
+        distance.publish(Float32(data=1.0))
         spin(.04)
 
     class Manager:
@@ -75,6 +86,18 @@ async def exercise(embedded):
         assert (await send(safety_confirmed=False)).status == 409
         assert (await send(linear_x=.13)).status == 400
         assert transport.commands.empty()
+        assert (await send('drive_control', target='manual', safety_confirmed=False)).status == 409
+        assert (await send('drive_control', target='nav')).status == 409
+        assert (await send('drive_control', target='bad')).status == 400
+        ready('STOPPED')
+        state.set_ros_connected(True)
+        state.set_drive(node.manual.snapshot())
+        assert state.snapshot_telemetry()['drive']['distance'] == 1.
+        assert (await send('drive_control', target='manual')).status == 202
+        node.process_commands()
+        spin(.2)
+        assert approvals == ['manual']
+        assert not state.snapshot_telemetry()['drive']
         for mode, lock, delay, expected in [
                 ('NAV','ARMED',0,0.), ('WAIT_MANUAL','LOCKED',0,0.),
                 ('WAIT_MANUAL','ARMED',.2,0.), ('WAIT_MANUAL','ARMED',0,.06),

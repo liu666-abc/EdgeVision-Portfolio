@@ -24,6 +24,7 @@ class Gate {
   Config c;
   bool seen = false, commanded = false, valid = false, blocked = true;  // Require clearance after startup or restart.
   bool stop_pending = false;
+  float nearest = std::numeric_limits<float>::quiet_NaN();
   double scan_time = 0, cmd_time = 0;
   Twist cmd{};
 
@@ -49,7 +50,7 @@ public:
         !std::isfinite(s.range_min) || !std::isfinite(s.range_max) ||
         s.range_min < 0 || s.range_max <= s.range_min) return;
     constexpr double pi = 3.141592653589793;
-    float nearest = std::numeric_limits<float>::infinity();
+    nearest = std::numeric_limits<float>::infinity();
     for (size_t i = 0; i < s.ranges.size(); ++i) {
       double a = s.angle_min + double(i) * s.angle_increment;
       if (std::abs(std::remainder(a, 2*pi)) > c.half_deg*pi/180 + 1e-6) continue;
@@ -61,6 +62,11 @@ public:
     if (!valid) return;  // Loss of data must never reset the obstacle latch.
     if (nearest < static_cast<float>(c.stop)) blocked = stop_pending = true;
     else if (nearest > static_cast<float>(c.resume)) blocked = false;
+  }
+
+  float front_distance(double now) const {
+    return valid && fresh(now - scan_time, c.scan_timeout)
+      ? nearest : std::numeric_limits<float>::quiet_NaN();
   }
 
   void command(const Twist &v, double now) {

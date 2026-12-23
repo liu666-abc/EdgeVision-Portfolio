@@ -192,7 +192,7 @@ class BridgeNode(Node):
             10,
         )
         from manual_input import ManualInput
-        self.manual = ManualInput(self)
+        self.manual = ManualInput(self, config.get('guarded_controls'))
         self.global_localization_client = self.create_client(
             Empty,
             "/reinitialize_global_localization",
@@ -489,6 +489,7 @@ class BridgeNode(Node):
         self.emit(
             {
                 "type": "telemetry",
+                "drive": self.manual.snapshot(),
                 "pose": {
                     **self.pose,
                     "age_ms": (
@@ -722,6 +723,8 @@ class BridgeNode(Node):
                     )
                 elif action == "cancel" and self.goal_handle is not None:
                     self.goal_handle.cancel_goal_async()
+                elif action == "drive_control":
+                    self.manual.request(command)
                 elif action == "guarded_manual":
                     self.manual.send(command)
                 elif action == "zero_velocity":
