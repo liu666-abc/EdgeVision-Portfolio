@@ -6,6 +6,12 @@ MAP="${EVI_NAV_MAP:-/home/wheeltec/evi/a3_nav2/map_a4_20261018.yaml}"
 PARAMS="${EVI_NAV_PARAMS:-/home/wheeltec/evi/a3_nav2/param_mini_akm_a3.yaml}"
 USART_PORT="${EVI_BASE_USART:-/dev/ttyACM0}"
 
+# Validate before stopping previews or spawning any hardware process.
+python3 "$(dirname "$0")/map_preflight.py" "$MAP" "$PARAMS"
+if [[ "${1:-}" == "--check-only" ]]; then
+  exit 0
+fi
+
 source /opt/tros/humble/setup.bash
 source /home/wheeltec/wheeltec_ros2/install/setup.bash
 export ROS_DOMAIN_ID="${EVI_ROS_DOMAIN_ID:-59}"
@@ -24,4 +30,3 @@ exec ros2 launch "$ROOT/board_agent/evi_nav_bringup.launch.py" \
   map:="$MAP" \
   params:="$PARAMS" \
   usart_port:="$USART_PORT"
-
