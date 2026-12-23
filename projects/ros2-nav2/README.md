@@ -69,7 +69,7 @@ python3 console/server.py --config console/config.json --web-root console/web
 
 在 A4 静态地图上用厂家 Smac 混合 A* 规划器做四组对照。原配置虽禁止穿越未知区，仍为灰区目标返回 34 个路径点，其中 16 个落在灰格上。仅将空闲阈值从 0.25 调至 0.15 后，灰区目标规划中止。分别关闭未知区保留或允许穿越未知区，路径均重新出现。已知空闲目标四组均成功。实验未执行路径。
 
-[启动前检查](scripts/map_preflight.py) · [7 项单元测试](scripts/test_map_preflight.py)。在 scripts 目录用 EVI_NAV_MAP=地图路径 EVI_NAV_PARAMS=参数路径 bash start_nav2_app.sh --check-only 仅检查，不启动硬件。依赖 Python 3 和 PyYAML。限定本项目 P5 三值地图和灰度约定。板端原配置两次均被拦截，两份临时修正配置通过。检查只覆盖该脚本入口。
+[启动前检查](scripts/map_preflight.py) · [7 项单元测试](scripts/test_map_preflight.py)。在 scripts 目录用 EVI_NAV_MAP=地图路径 EVI_NAV_PARAMS=参数路径 bash start_nav2_app.sh --check-map 仅检查地图，不启动硬件。依赖 Python 3 和 PyYAML。限定本项目 P5 三值地图和灰度约定。板端原配置两次均被拦截，两份临时修正配置通过。两种模式均通过[隔离接线测试](scripts/check_routes.py)，只运行三个安全节点，各观察 5 秒、351 条零速。底盘重映射仅做静态检查。
 
 ## RDK X5 两种规划器对照
 

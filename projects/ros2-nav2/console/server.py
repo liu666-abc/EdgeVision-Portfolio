@@ -65,7 +65,8 @@ DEFAULT_CONFIG: dict[str, Any] = {
             "mode": "process",
             "command": [
                 "bash",
-                "/home/wheeltec/evi/evi_dashboard/board_agent/start_mapping_app.sh",
+                "/home/wheeltec/evi/evi_dashboard/board_agent/start_guarded.sh",
+                "--mapping", "--launch",
             ],
         },
         "mapping_stop": {
@@ -78,7 +79,8 @@ DEFAULT_CONFIG: dict[str, Any] = {
             "mode": "process",
             "command": [
                 "bash",
-                "/home/wheeltec/evi/evi_dashboard/board_agent/start_nav2_app.sh",
+                "/home/wheeltec/evi/evi_dashboard/board_agent/start_guarded.sh",
+                "--launch",
             ],
         },
         "navigation_stop": {
@@ -1919,6 +1921,18 @@ def create_app(
                         status=503,
                     )
                 return web.json_response({"ok": True, "action": action})
+
+            if action in ("mapping_start", "navigation_start") and mock_source is None:
+                if payload.get("safety_confirmed") is not True:
+                    return web.json_response({"ok": False, "error": "请先确认场地和电机开关"}, status=409)
+                command = config["operations"][action].get("command")
+                if command != DEFAULT_CONFIG["operations"][action]["command"]:
+                    return web.json_response({"ok": False, "error": "启动配置未迁移到安全入口"}, status=409)
+                if bridge is None or not state.snapshot_telemetry()["ros_connected"]:
+                    return web.json_response({"ok": False, "error": "桥接未连接"}, status=503)
+                other = "navigation_start" if action == "mapping_start" else "mapping_start"
+                if manager.is_running(other):
+                    return web.json_response({"ok": False, "error": "请先停止当前模式并等待退出"}, status=409)
 
             if action == "mapping_start":
                 if manager.is_running("navigation_start"):

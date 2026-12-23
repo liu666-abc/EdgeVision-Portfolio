@@ -1028,7 +1028,7 @@ async function runOperation(action, label, confirmation) {
   }
   if (confirmation && !window.confirm(confirmation)) return;
   try {
-    const result = await sendCommand({ action });
+    const result = await sendCommand({ action, safety_confirmed: els.safetyConfirm.checked });
     toast(`${label}：${result.ok === false ? result.error : "已提交"}`, result.ok === false ? "warn" : "info");
   } catch (error) {
     toast(`${label}失败：${error.message}`, "error");

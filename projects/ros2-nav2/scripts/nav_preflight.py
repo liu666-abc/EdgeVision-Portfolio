@@ -31,37 +31,43 @@ def limits(cfg,guard):
     r=ctrl['AckermannConstraints']['min_turning_r']
     if not 0<r<=planner['minimum_turning_radius']:
         errors.append('turning radius conflict')
-    if not 1<=guard['period_ms']<guard['timeout_ms']<=1000:
-        errors.append('invalid guard timer settings')
     return errors
 
 
 def main():
     cli=argparse.ArgumentParser(description=__doc__)
+    cli.add_argument('--mapping',action='store_true')
     cli.add_argument('map',type=Path)
     cli.add_argument('params',type=Path)
     cli.add_argument('base',type=Path)
     args=cli.parse_args()
     errors=[]
-    report={'errors':errors,'scope':'static only'}
-    try:
-        report['map']=check(args.map,args.params)
-        errors.extend(report['map']['errors'])
-    except INPUT_ERRORS as exc:
-        errors.append('map: '+str(exc))
+    report={'errors':errors,'scope':'static only','mode':'mapping' if args.mapping else 'navigation'}
+    if not args.mapping:
+        try:
+            report['map']=check(args.map,args.params)
+            errors.extend(report['map']['errors'])
+        except INPUT_ERRORS as exc:
+            errors.append('map: '+str(exc))
     from ament_index_python.packages import get_package_prefix, PackageNotFoundError
     folders={}
-    for pkg in [*BINS,'wheeltec_nav2','nav2_bringup']:
+    bins=dict(BINS, joint_state_publisher='joint_state_publisher')
+    if args.mapping:
+        bins['slam_toolbox']='async_slam_toolbox_node'
+        files={'wheeltec_slam_toolbox':'config/mapper_params_online_async.yaml'}
+    else:
+        files={'wheeltec_nav2':'launch/bringup_launch.py','nav2_bringup':'launch/navigation_launch.py'}
+    for pkg in [*bins,*files]:
         try:
             prefix=Path(get_package_prefix(pkg))
             folders[pkg]=prefix/'share'/pkg
-            if pkg in BINS:
-                binary=prefix/'lib'/pkg/BINS[pkg]
+            if pkg in bins:
+                binary=prefix/'lib'/pkg/bins[pkg]
                 if not binary.is_file() or not os.access(binary,os.X_OK):
                     errors.append('missing executable '+str(binary))
             else:
-                name='bringup_launch.py' if pkg=='wheeltec_nav2' else 'navigation_launch.py'
-                if not (folders[pkg]/'launch'/name).is_file():
+                name=files[pkg]
+                if not (folders[pkg]/name).is_file():
                     errors.append('missing '+name)
         except PackageNotFoundError:
             errors.append('missing package '+pkg)
@@ -71,7 +77,14 @@ def main():
         if 'evi_output_guard' in folders:
             f=folders['evi_output_guard']/'config/guard.yaml'
             guard=yaml.safe_load(f.read_text())['/**']['ros__parameters']
-        errors.extend(limits(yaml.safe_load(args.params.read_text()),guard))
+        for field,cap in [('max_linear',.12),('max_angular',.45)]:
+            if type(guard[field]) not in (float,int) or not 0<guard[field]<=cap:
+                errors.append('unsafe guard '+field)
+        period,timeout=guard['period_ms'],guard['timeout_ms']
+        if type(period) is not int or type(timeout) is not int or not 1<=period<timeout<=150:
+            errors.append('invalid guard timer settings')
+        if not args.mapping:
+            errors.extend(limits(yaml.safe_load(args.params.read_text()),guard))
     except INPUT_ERRORS as exc:
         errors.append('parameters: '+str(exc))
     lidar=Path('/dev/wheeltec_lidar')

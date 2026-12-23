@@ -24,7 +24,8 @@
       "mode": "process",
       "command": [
         "bash",
-        "/home/wheeltec/evi/evi_dashboard/board_agent/start_mapping_app.sh"
+        "/home/wheeltec/evi/evi_dashboard/board_agent/start_guarded.sh",
+        "--mapping", "--launch"
       ]
     },
     "mapping_stop": {
@@ -37,7 +38,8 @@
       "mode": "process",
       "command": [
         "bash",
-        "/home/wheeltec/evi/evi_dashboard/board_agent/start_nav2_app.sh"
+        "/home/wheeltec/evi/evi_dashboard/board_agent/start_guarded.sh",
+        "--launch"
       ]
     },
     "navigation_stop": {
@@ -52,4 +54,3 @@
     }
   }
 }
-

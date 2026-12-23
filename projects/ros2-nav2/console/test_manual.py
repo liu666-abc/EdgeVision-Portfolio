@@ -86,6 +86,17 @@ async def exercise(embedded):
         assert (await send(safety_confirmed=False)).status == 409
         assert (await send(linear_x=.13)).status == 400
         assert transport.commands.empty()
+        for action in ('mapping_start', 'navigation_start'):
+            assert (await send(action, safety_confirmed=False)).status == 409
+            assert (await send(action)).status == 503
+        state.set_ros_connected(True)
+        assert (await send('navigation_start')).status == 409
+        mapping = cfg['operations']['mapping_start']
+        original = mapping['command']
+        mapping['command'] = ['bash', 'start_mapping_app.sh']
+        assert (await send('mapping_start')).status == 409
+        mapping['command'] = original
+        assert transport.commands.empty()
         assert (await send('drive_control', target='manual', safety_confirmed=False)).status == 409
         assert (await send('drive_control', target='nav')).status == 409
         assert (await send('drive_control', target='bad')).status == 400
