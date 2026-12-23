@@ -15,7 +15,7 @@ from typing import Any
 
 import rclpy
 from action_msgs.msg import GoalStatus
-from geometry_msgs.msg import PoseWithCovarianceStamped, Twist
+from geometry_msgs.msg import PoseWithCovarianceStamped
 from nav2_msgs.action import NavigateToPose
 from nav_msgs.msg import OccupancyGrid, Odometry, Path
 from rclpy.action import ActionClient
@@ -184,7 +184,6 @@ class BridgeNode(Node):
         self.navigation_enabled = False
         self.nav_client: ActionClient | None = None
         self.nav_client_created_at = 0.0
-        self.last_teleop_at = 0.0
 
         self._create_subscriptions()
         self.initial_pose_pub = self.create_publisher(
@@ -192,7 +191,8 @@ class BridgeNode(Node):
             "/initialpose",
             10,
         )
-        self.cmd_vel_pub = self.create_publisher(Twist, "/cmd_vel", 10)
+        from manual_input import ManualInput
+        self.manual = ManualInput(self)
         self.global_localization_client = self.create_client(
             Empty,
             "/reinitialize_global_localization",
@@ -699,19 +699,6 @@ class BridgeNode(Node):
             )
         )
 
-    def send_teleop(self, linear_x: float, angular_z: float) -> None:
-        linear_x = max(0.0, min(0.12, linear_x))
-        angular_z = max(-0.45, min(0.45, angular_z))
-        message = Twist()
-        message.linear.x = linear_x
-        message.angular.z = angular_z
-        self.cmd_vel_pub.publish(message)
-        self.last_teleop_at = time.monotonic()
-        self.speed = {
-            "linear_x": round(linear_x, 4),
-            "angular_z": round(angular_z, 4),
-        }
-
     def process_commands(self) -> None:
         while True:
             try:
@@ -735,15 +722,10 @@ class BridgeNode(Node):
                     )
                 elif action == "cancel" and self.goal_handle is not None:
                     self.goal_handle.cancel_goal_async()
-                elif action == "teleop":
-                    self.send_teleop(
-                        float(command.get("linear_x", 0.0)),
-                        float(command.get("angular_z", 0.0)),
-                    )
+                elif action == "guarded_manual":
+                    self.manual.send(command)
                 elif action == "zero_velocity":
-                    self.cmd_vel_pub.publish(Twist())
-                    self.last_teleop_at = 0.0
-                    self.speed = {"linear_x": 0.0, "angular_z": 0.0}
+                    self.manual.stop()
                 elif action == "enable_navigation":
                     self.navigation_enabled = True
                     self.ensure_nav_client()
@@ -787,13 +769,7 @@ class BridgeNode(Node):
                 self.ensure_nav_client()
                 ready = False
             self.set_nav(server_ready=ready)
-        if (
-            self.last_teleop_at > 0.0
-            and time.monotonic() - self.last_teleop_at > 0.35
-        ):
-            self.cmd_vel_pub.publish(Twist())
-            self.last_teleop_at = 0.0
-            self.speed = {"linear_x": 0.0, "angular_z": 0.0}
+        self.manual.poll()
 
 
 def stdin_reader(node: BridgeNode) -> None:
@@ -846,4 +822,3 @@ def main() -> int:
 
 if __name__ == "__main__":
     raise SystemExit(main())
-

@@ -9,7 +9,7 @@ ROS bridge:
 - send NavigateToPose goals and /initialpose updates;
 - run mapping/navigation processes from an explicit command allowlist.
 
-It never exposes arbitrary shell execution or teleop commands.
+Manual requests require confirmation and external control ownership.
 """
 
 from __future__ import annotations
@@ -930,7 +930,7 @@ class RosBridge:
         topics = config["topics"]
 
         from action_msgs.msg import GoalStatus
-        from geometry_msgs.msg import PoseWithCovarianceStamped, Twist
+        from geometry_msgs.msg import PoseWithCovarianceStamped
         from nav2_msgs.action import NavigateToPose
         from nav_msgs.msg import OccupancyGrid, Odometry, Path
         from rclpy.action import ActionClient
@@ -955,7 +955,6 @@ class RosBridge:
                 self.last_base_lookup_error = ""
                 self.map_callback_count = 0
                 self.scan_callback_count = 0
-                self.last_teleop_monotonic = 0.0
                 self.control_stop_event = threading.Event()
                 self.navigation_enabled = False
                 self.tf_edges: dict[
@@ -1029,7 +1028,8 @@ class RosBridge:
                     "/initialpose",
                     10,
                 )
-                self.cmd_vel_pub = self.create_publisher(Twist, "/cmd_vel", 10)
+                from manual_input import ManualInput
+                self.manual = ManualInput(self)
                 self.global_localization_client = self.create_client(
                     Empty,
                     "/reinitialize_global_localization",
@@ -1071,7 +1071,7 @@ class RosBridge:
                     else:
                         state.update_nav(server_ready=False)
                     self.process_commands()
-                    self.enforce_teleop_deadman()
+                    self.manual.poll()
                     time.sleep(0.05)
 
             def on_map(self, msg: OccupancyGrid) -> None:
@@ -1263,12 +1263,9 @@ class RosBridge:
                         elif action == "cancel":
                             self.cancel_goal()
                         elif action == "zero_velocity":
-                            self.publish_zero_velocity()
-                        elif action == "teleop":
-                            self.send_teleop(
-                                float(command["linear_x"]),
-                                float(command["angular_z"]),
-                            )
+                            self.manual.stop()
+                        elif action == "guarded_manual":
+                            self.manual.send(command)
                         elif action == "enable_navigation":
                             self.navigation_enabled = True
                         elif action == "disable_navigation":
@@ -1443,30 +1440,6 @@ class RosBridge:
                 future.add_done_callback(
                     lambda _future: state.add_event("warn", "已请求取消导航目标")
                 )
-
-            def publish_zero_velocity(self) -> None:
-                self.cmd_vel_pub.publish(Twist())
-                self.last_teleop_monotonic = 0.0
-
-            def send_teleop(self, linear_x: float, angular_z: float) -> None:
-                linear_x = max(0.0, min(0.12, linear_x))
-                angular_z = max(-0.45, min(0.45, angular_z))
-                message = Twist()
-                message.linear.x = linear_x
-                message.angular.z = angular_z
-                self.cmd_vel_pub.publish(message)
-                self.last_teleop_monotonic = time.monotonic()
-                state.set_speed(linear_x, angular_z)
-
-            def enforce_teleop_deadman(self) -> None:
-                if (
-                    self.last_teleop_monotonic > 0.0
-                    and time.monotonic() - self.last_teleop_monotonic > 0.35
-                ):
-                    self.cmd_vel_pub.publish(Twist())
-                    self.last_teleop_monotonic = 0.0
-                    state.set_speed(0.0, 0.0)
-                    state.add_event("warn", "遥控超时，已自动发送零速")
 
         return ConsoleNode()
 
@@ -1897,11 +1870,15 @@ def create_app(
                 elif bridge is not None:
                     bridge.submit(
                         {
-                            "action": "teleop",
+                            "action": "guarded_manual",
+                            "sent_at": time.monotonic(),
                             "linear_x": linear_x,
                             "angular_z": angular_z,
                         }
                     )
+                    return web.json_response({"ok": True, "action": action, "queued": True}, status=202)
+                else:
+                    return web.json_response({"ok": False, "error": "ROS bridge unavailable"}, status=503)
                 return web.json_response({"ok": True, "action": action})
 
             if action in ("global_localize", "nomotion_update"):
@@ -1953,18 +1930,27 @@ def create_app(
                 return web.json_response(result)
 
             if action == "safe_stop":
+                failed = bridge is None and mock_source is None
                 if bridge is not None:
-                    bridge.submit({"action": "cancel"})
-                    bridge.submit({"action": "zero_velocity"})
+                    for request_action in ("zero_velocity", "cancel"):
+                        try:
+                            bridge.submit({"action": request_action})
+                        except (RuntimeError, OSError) as exc:
+                            failed = True
+                            state.add_event("warn", f"停止请求未送达 {request_action}: {exc}")
                     await asyncio.sleep(0.2)
                 results = []
                 if manager.is_running("mapping_start"):
                     results.append(manager.stop_process("mapping_start"))
                 if manager.is_running("navigation_start"):
                     results.append(manager.stop_process("navigation_start"))
-                state.add_event("warn", "执行安全停止")
+                if failed:
+                    return web.json_response(
+                        {"ok": False, "error": "桥接异常，停车未确认，请立即检查电机开关",
+                         "stop_confirmed": False, "results": results}, status=503)
+                state.add_event("warn", "已请求停止，未确认底盘状态")
                 return web.json_response(
-                    {"ok": True, "action": action, "results": results}
+                    {"ok": True, "action": action, "results": results, "stop_confirmed": False}
                 )
 
             if action == "save_map":
@@ -2147,4 +2133,3 @@ def main() -> int:
 
 if __name__ == "__main__":
     raise SystemExit(main())
-
