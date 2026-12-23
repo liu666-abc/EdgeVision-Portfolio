@@ -84,6 +84,7 @@ def lookup_tf_chain(
     edges: dict[tuple[str, str], tuple[float, float, float]],
     target: str,
     source: str,
+    used: list | None = None,
 ) -> tuple[float, float, float] | None:
     if target == source:
         return (0.0, 0.0, 0.0)
@@ -91,22 +92,29 @@ def lookup_tf_chain(
         [(target, (0.0, 0.0, 0.0))]
     )
     visited = {target}
+    routes = {target: []}
     while pending:
         current, accumulated = pending.popleft()
         for (parent, child), transform in edges.items():
             if parent == current and child not in visited:
+                routes[child] = routes[current] + [(parent, child)]
                 visited.add(child)
                 composed = compose_transform(accumulated, transform)
                 if child == source:
+                    if used is not None:
+                        used.extend(routes[child])
                     return composed
                 pending.append((child, composed))
             elif child == current and parent not in visited:
+                routes[parent] = routes[current] + [(parent, child)]
                 visited.add(parent)
                 composed = compose_transform(
                     accumulated,
                     invert_transform(transform),
                 )
                 if parent == source:
+                    if used is not None:
+                        used.extend(routes[parent])
                     return composed
                 pending.append((parent, composed))
     return None
@@ -123,6 +131,7 @@ class BridgeNode(Node):
         self.stop_event = threading.Event()
         self.emit_lock = threading.Lock()
         self.tf_lock = threading.RLock()
+        self.tf_received = {}
         self.subscription_group = ReentrantCallbackGroup()
 
         self.pose = {"x": 0.0, "y": 0.0, "yaw": 0.0, "updated": 0.0}
@@ -283,11 +292,22 @@ class BridgeNode(Node):
             sys.stdout.write(json.dumps(payload, separators=(",", ":")) + "\n")
             sys.stdout.flush()
 
-    def record_tf(self, message: TFMessage) -> None:
+    def fresh_edges(self):
+        now = time.monotonic()
+        return {k: v for k, v in self.tf_edges.items()
+                if k not in self.tf_received or now - self.tf_received[k] < 1.5}
+
+    def record_tf(self, message: TFMessage, static=False) -> None:
         with self.tf_lock:
+            changed = set()
             for item in message.transforms:
                 parent = item.header.frame_id.lstrip("/")
                 child = item.child_frame_id.lstrip("/")
+                changed.add((parent, child))
+                if static:
+                    self.tf_received.pop((parent, child), None)
+                else:
+                    self.tf_received[(parent, child)] = time.monotonic()
                 translation = item.transform.translation
                 rotation = item.transform.rotation
                 self.tf_edges[(parent, child)] = (
@@ -300,19 +320,26 @@ class BridgeNode(Node):
                         rotation.w,
                     ),
                 )
+            edges = self.fresh_edges()
             for frame in (self.base_frame, "base_link"):
+                used = []
                 transform = lookup_tf_chain(
-                    self.tf_edges,
+                    edges,
                     self.map_frame,
                     frame.lstrip("/"),
+                    used,
                 )
                 if transform is not None:
+                    if not changed.intersection(used):
+                        break
+                    oldest = min((self.tf_received[k] for k in used if k in self.tf_received),
+                                 default=time.monotonic())
                     self.pose.update(
                         {
                             "x": round(transform[0], 4),
                             "y": round(transform[1], 4),
                             "yaw": round(transform[2], 5),
-                            "updated": time.monotonic(),
+                            "updated": oldest,
                         }
                     )
                     break
@@ -323,7 +350,7 @@ class BridgeNode(Node):
 
     def on_tf_static(self, message: TFMessage) -> None:
         self.callback_counts["tf_static"] += 1
-        self.record_tf(message)
+        self.record_tf(message, static=True)
 
     def on_map(self, message: OccupancyGrid) -> None:
         self.callback_counts["map"] += 1
@@ -374,7 +401,7 @@ class BridgeNode(Node):
         self.scan_frame = message.header.frame_id
         with self.tf_lock:
             transform = lookup_tf_chain(
-                self.tf_edges,
+                self.fresh_edges(),
                 self.map_frame,
                 message.header.frame_id.lstrip("/"),
             )
@@ -399,6 +426,13 @@ class BridgeNode(Node):
         self.scene_revision += 1
 
     def on_amcl_pose(self, message: PoseWithCovarianceStamped) -> None:
+        if message.header.frame_id.lstrip("/") != self.map_frame:
+            return
+        self.amcl_updated = time.monotonic()
+        with self.tf_lock:
+            if any(lookup_tf_chain(self.fresh_edges(), self.map_frame, frame.lstrip("/"))
+                   is not None for frame in (self.base_frame, "base_link")):
+                return
         pose = message.pose.pose
         rotation = pose.orientation
         self.pose.update(
@@ -417,20 +451,21 @@ class BridgeNode(Node):
                 "updated": time.monotonic(),
             }
         )
-        self.amcl_updated = time.monotonic()
 
-    @staticmethod
-    def path_points(message: Path) -> list[list[float]]:
-        points = [
-            [
-                round(float(pose.pose.position.x), 3),
-                round(float(pose.pose.position.y), 3),
-            ]
-            for pose in message.poses
-        ]
-        if len(points) > 2000:
-            stride = max(1, len(points) // 2000)
-            points = points[::stride]
+    def path_points(self, message: Path) -> list[list[float]]:
+        with self.tf_lock:
+            edges = self.fresh_edges()
+        transforms = {}
+        points = []
+        for pose in message.poses[::max(1, math.ceil(len(message.poses) / 2000))]:
+            frame = (pose.header.frame_id or message.header.frame_id).lstrip("/")
+            if frame not in transforms:
+                transforms[frame] = lookup_tf_chain(edges, self.map_frame, frame)
+            if transforms[frame] is None:
+                return []
+            p = pose.pose.position
+            x, y, _ = compose_transform(transforms[frame], (p.x, p.y, 0.0))
+            points.append([round(x, 3), round(y, 3)])
         return points
 
     def on_global_path(self, message: Path) -> None:
@@ -505,6 +540,8 @@ class BridgeNode(Node):
             {
                 "type": "scene",
                 "revision": self.scene_revision,
+                "scan_age_ms": ((time.monotonic() - self.scan_updated) * 1000
+                                if self.scan_updated else None),
                 "scan": self.scan_map,
                 "scan_polar": self.scan_polar,
                 "scan_frame": self.scan_frame,

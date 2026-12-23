@@ -357,13 +357,15 @@ class StateStore:
         polar_points: list[list[float]] | None = None,
         frame: str = "",
         transformed: bool = True,
+        refresh_time: bool = True,
     ) -> None:
         with self._lock:
             self._scan = points
             self._scan_polar = polar_points or []
             self._scan_frame = frame
             self._scan_transformed = transformed
-            self._last_scan_monotonic = time.monotonic()
+            if refresh_time:
+                self._last_scan_monotonic = time.monotonic()
             self._scan_revision += 1
             self._bump_scene_locked()
 
@@ -1684,7 +1686,11 @@ class RosBridgeProcess:
                 polar,
                 str(event.get("scan_frame", "")),
                 bool(event.get("scan_transformed", False)),
+                refresh_time=False,
             )
+            age = self._optional_float(event.get("scan_age_ms"))
+            if age is not None:
+                self.state.set_sensor_ages(scan_age_ms=age)
             current = self.state.snapshot_scene()
             path_updates: dict[str, list[list[float]]] = {}
             global_path = self._points(event.get("global_path"), limit=2000)

@@ -99,6 +99,8 @@ const els = {
 const ui = {
   config: null,
   telemetry: null,
+  receivedAt: -Infinity,
+  sceneAt: -Infinity,
   scene: null,
   status: null,
   map: null,
@@ -213,22 +215,39 @@ function screenToWorld(x, y) {
   };
 }
 
+function fresh(age, limit) {
+  return Boolean(ui.telemetry?.ros_connected) && Number.isFinite(age)
+    && age >= 0 && age + performance.now() - ui.receivedAt < limit;
+}
+
+function freshPose() {
+  return fresh(ui.telemetry?.pose?.age_ms, 1500);
+}
+
+function freshScan() {
+  return fresh(ui.telemetry?.sensor_age_ms?.scan, 600)
+    && performance.now() - ui.sceneAt < 600;
+}
+
 function fitMap() {
   const map = ui.map;
   if (!map) return;
   const widthM = map.width * map.resolution;
   const heightM = map.height * map.resolution;
   const { width, height } = cssSize();
-  view.cx = map.originX + widthM * 0.5;
-  view.cy = map.originY + heightM * 0.5;
-  view.scale = Math.max(4, Math.min((width - 70) / widthM, (height - 70) / heightM));
+  const c = Math.cos(map.originYaw), s = Math.sin(map.originYaw);
+  view.cx = map.originX + (c * widthM - s * heightM) / 2;
+  view.cy = map.originY + (s * widthM + c * heightM) / 2;
+  const w = Math.abs(c) * widthM + Math.abs(s) * heightM;
+  const h = Math.abs(s) * widthM + Math.abs(c) * heightM;
+  view.scale = Math.min(Math.max(1, width - 70) / w, Math.max(1, height - 70) / h);
   view.ready = true;
   ui.renderDirty = true;
 }
 
 function centerRobot() {
   const pose = ui.telemetry?.pose;
-  if (!pose || pose.age_ms === null || pose.age_ms === undefined) return;
+  if (!freshPose()) return;
   view.cx = Number(pose.x);
   view.cy = Number(pose.y);
   ui.renderDirty = true;
@@ -390,8 +409,7 @@ function drawRobot() {
   const pose = ui.telemetry?.pose;
   if (
     !pose
-    || pose.age_ms === null
-    || pose.age_ms === undefined
+    || !freshPose()
     || !els.layerFootprint.checked
   ) return;
   const localFootprint = ui.scene?.footprint?.length
@@ -477,7 +495,7 @@ function drawScaleBar() {
 
 function drawRawScan() {
   const points = ui.scene?.scan_polar || [];
-  const show = ui.scene?.scan_transformed === false && points.length > 0;
+  const show = freshScan() && ui.scene?.scan_transformed === false && points.length > 0;
   els.rawScanPanel.classList.toggle("is-hidden", !show);
   if (!show) return;
   const scanCanvas = els.rawScanCanvas;
@@ -514,7 +532,7 @@ function drawRawScan() {
   for (const [angleDeg, range] of points) {
     const angle = Number(angleDeg) * Math.PI / 180;
     const scaled = Math.min(1, Number(range) / maxRange) * radius;
-    const x = cx + Math.sin(angle) * scaled;
+    const x = cx - Math.sin(angle) * scaled;
     const y = cy - Math.cos(angle) * scaled;
     scanCtx.fillRect(x - 0.8, y - 0.8, 1.6, 1.6);
   }
@@ -532,11 +550,11 @@ function render() {
   ctx.clearRect(0, 0, width, height);
   drawGrid();
   drawMapLayer();
-  if (els.layerPaths.checked) {
+  if (els.layerPaths.checked && freshPose() && fresh(ui.telemetry?.sensor_age_ms?.path, 3000)) {
     drawPolyline(ui.scene?.global_path, "rgba(70,215,209,0.9)", 2.2);
     drawPolyline(ui.scene?.local_path, "rgba(255,180,84,0.9)", 1.8, [5, 4]);
   }
-  drawScan(ui.scene?.scan);
+  if (freshScan()) drawScan(ui.scene?.scan);
   drawMarkers();
   drawRobot();
   drawScaleBar();
@@ -545,6 +563,9 @@ function render() {
 }
 
 function animationLoop(now) {
+  if (ui.telemetry && now - ui.receivedAt > 600 && ui.receivedAt !== -Infinity) {
+    invalidateDisplay();
+  }
   if (ui.renderDirty || ui.dragging || now - ui.lastDirtyAt > 120) {
     render();
     ui.renderDirty = false;
@@ -638,7 +659,7 @@ function renderTelemetry() {
   els.missionMode.textContent = nav.mode || "IDLE";
   els.missionMode.style.color = nav.mode === "NAVIGATING" ? "var(--cyan)" : nav.mode === "SUCCEEDED" ? "var(--green)" : nav.mode === "ABORTED" || nav.mode === "FAILED" ? "var(--red)" : "var(--muted)";
   els.goalResult.textContent = nav.last_result || "--";
-  const poseValid = pose.age_ms !== null && pose.age_ms !== undefined;
+  const poseValid = freshPose();
   els.robotPose.textContent = poseValid
     ? `${formatNumber(pose.x, 2)} / ${formatNumber(pose.y, 2)} / ${formatNumber((Number(pose.yaw) * 180) / Math.PI, 1)}°`
     : "-- / -- / --°";
@@ -649,7 +670,7 @@ function renderTelemetry() {
   els.actionServerState.style.color = nav.server_ready ? "var(--green)" : "var(--amber)";
   const scanAge = telemetry.sensor_age_ms?.scan;
   const amclAge = telemetry.sensor_age_ms?.amcl;
-  const localizationGood = poseValid
+  const localizationGood = poseValid && freshScan() && ui.scene?.scan_transformed
     && scanAge !== null
     && scanAge !== undefined
     && scanAge < 600
@@ -688,7 +709,7 @@ function renderOperationHint() {
   const nav = telemetry.nav || {};
   const map = telemetry.map || {};
   const pose = telemetry.pose || {};
-  const poseValid = pose.age_ms !== null && pose.age_ms !== undefined;
+  const poseValid = freshPose();
   let label = "当前模式";
   let text = "";
   let state = "";
@@ -703,6 +724,10 @@ function renderOperationHint() {
   } else if (!nav.server_ready) {
     label = "PREVIEW";
     text = "地图和雷达可查看；Nav2 尚未就绪，导航目标按钮已禁用";
+    state = "is-warn";
+  } else if (!freshScan() || !ui.scene?.scan_transformed) {
+    label = "WAITING SCAN";
+    text = freshScan() ? "雷达坐标变换不可用，仅显示原始扫描" : "雷达未到达或已过期";
     state = "is-warn";
   } else if (!poseValid) {
     label = "LOCALIZE";
@@ -780,14 +805,35 @@ function pointFromEvent(event) {
   };
 }
 
+function invalidateDisplay() {
+  els.safetyConfirm.checked = false;
+  stopManualDrive(false);
+  ui.receivedAt = -Infinity;
+  ui.sceneAt = -Infinity;
+  ui.scene = null;
+  ui.renderDirty = true;
+  if (ui.telemetry) {
+    ui.telemetry.ros_connected = false;
+    ui.telemetry.sensor_age_ms = {};
+    ui.telemetry.pose = {};
+    ui.telemetry.nav = {};
+    renderTelemetry();
+  }
+}
+
+function goalReady() {
+  return Boolean(ui.telemetry?.nav?.server_ready && ui.telemetry?.map?.width
+    && ui.map && freshPose() && freshScan() && ui.scene?.scan_transformed);
+}
+
 function updateSafetyButton() {
-  const actionReady = Boolean(ui.telemetry?.nav?.server_ready);
+  const actionReady = goalReady();
   els.sendGoalButton.disabled = !els.safetyConfirm.checked || !actionReady;
   updateManualDriveState();
 }
 
 function updateManualDriveState() {
-  const enabled = ui.mappingRunning && els.safetyConfirm.checked;
+  const enabled = ui.mappingRunning && els.safetyConfirm.checked && freshScan();
   els.manualDriveSection.classList.toggle("is-disabled", !enabled);
   els.manualDriveState.textContent = enabled ? "ENABLED" : "LOCKED";
   els.manualDriveState.style.color = enabled ? "var(--green)" : "var(--muted)";
@@ -809,6 +855,10 @@ async function sendCommand(payload) {
 }
 
 async function sendGoal() {
+  if (!goalReady()) {
+    toast("请检查地图、定位、雷达与导航连接", "warn");
+    return;
+  }
   if (!els.safetyConfirm.checked) {
     toast("请先确认场地清空且手在电机开关旁", "warn");
     return;
@@ -864,7 +914,7 @@ function useOriginPreset() {
 
 function readCurrentPose() {
   const pose = ui.telemetry?.pose;
-  if (!pose || pose.age_ms === null || pose.age_ms === undefined) {
+  if (!freshPose()) {
     toast("当前没有有效 AMCL/TF 位姿", "warn");
     return;
   }
@@ -923,6 +973,10 @@ function driveVector(kind) {
 }
 
 async function sendTeleop(kind) {
+  if (kind !== "stop" && !freshScan()) {
+    stopManualDrive(false);
+    return;
+  }
   const vector = driveVector(kind);
   try {
     await sendCommand({
@@ -938,6 +992,10 @@ async function sendTeleop(kind) {
 }
 
 function startManualDrive(kind, button) {
+  if (!freshScan()) {
+    toast("雷达未更新，遥控已锁定", "warn");
+    return;
+  }
   if (!ui.mappingRunning) {
     toast("请先进入建图模式", "warn");
     return;
@@ -1160,9 +1218,11 @@ function connectWebSocket() {
         ui.config = message;
         renderConfig();
       } else if (message.type === "telemetry") {
+        ui.receivedAt = performance.now();
         ui.telemetry = message;
         renderTelemetry();
       } else if (message.type === "scene") {
+        ui.sceneAt = performance.now();
         ui.scene = message;
         renderScene();
       } else if (message.type === "status") {
@@ -1175,6 +1235,7 @@ function connectWebSocket() {
   });
 
   socket.addEventListener("close", () => {
+    invalidateDisplay();
     setPill(els.wsPill, "warn", "RECONNECT");
     window.setTimeout(connectWebSocket, ui.reconnectDelay);
     ui.reconnectDelay = Math.min(10000, ui.reconnectDelay * 1.7);
