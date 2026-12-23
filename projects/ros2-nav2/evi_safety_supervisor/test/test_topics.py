@@ -53,6 +53,8 @@ def test_isolated_pipeline():
 
     try:
         check('NO_SCAN', send=False)
+        check('OBSTACLE', 0.38, False)
+        check('OBSTACLE', 0.50, False)
         check('NO_CMD', 1.0, False)
         check('CLEAR', 1.0)
         check('OBSTACLE', 0.2)

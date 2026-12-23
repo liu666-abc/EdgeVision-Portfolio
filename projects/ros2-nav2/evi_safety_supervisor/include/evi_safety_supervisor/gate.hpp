@@ -22,7 +22,7 @@ struct Decision {
 
 class Gate {
   Config c;
-  bool seen = false, commanded = false, valid = false, blocked = false;
+  bool seen = false, commanded = false, valid = false, blocked = true;  // Require clearance after startup or restart.
   bool stop_pending = false;
   double scan_time = 0, cmd_time = 0;
   Twist cmd{};

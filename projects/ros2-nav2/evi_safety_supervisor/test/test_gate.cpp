@@ -69,7 +69,17 @@ TEST_F(Check, Sector) {
   gate.scan(s,0);
   stop("OBSTACLE");
 }
+TEST_F(Check, StartupRequiresClearance) {
+  gate.command(v,0);
+  for (float r : {.35f,.38f,.50f}) {
+    range(r);
+    stop("OBSTACLE");
+  }
+  range(.51f);
+  EXPECT_TRUE(gate.tick(0).velocity == v);
+}
 TEST_F(Check, Hysteresis) {
+  range(.51f);
   gate.command(v,0);
   range(.35f);
   EXPECT_TRUE(gate.tick(0).velocity == v);
