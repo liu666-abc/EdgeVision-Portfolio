@@ -1,4 +1,4 @@
-Dynamic obstacle run summary
+Static cardboard box detour
 ============================
 
 Target: (4.50, 0.00, 0.00)
