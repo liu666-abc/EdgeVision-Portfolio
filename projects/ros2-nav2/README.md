@@ -2,6 +2,8 @@
 
 基于厂家 mini Ackermann 平台的 ROS2 建图、定位、导航与可视化控制台项目。
 
+[查看实验总览截图](evidence/navigation-overview.png) · 走廊侧移样本中，两种规划器从同一起点到达同一目标附近。图中为板端生成的路径，未执行车辆运动。
+
 ## 硬件与软件
 
 - RDK X5、厂家 mini Ackermann 底盘、N10Plus 2D 激光雷达（460800 baud，`/scan` 约
