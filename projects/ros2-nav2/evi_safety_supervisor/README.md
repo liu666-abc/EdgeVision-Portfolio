@@ -2,7 +2,7 @@
 
 在 RDK X5 上用 C++17 和 ROS 2 Humble 实现。AI 辅助开发，验证范围为板端合成输入，尚未接入底盘。
 
-[判断逻辑](include/evi_safety_supervisor/gate.hpp) · [ROS 2 节点](src/safety_supervisor.cpp) · [回归用例](test/test_gate.cpp) · [话题测试](test/test_topics.py)
+[判断逻辑](include/evi_safety_supervisor/gate.hpp) · [ROS 2 节点](src/safety_supervisor.cpp) · [回归用例](test/test_gate.cpp) · [话题测试](test/test_topics.py) · [上游速度仲裁与超时对照](../evi_velocity_arbiter/)
 
 每 50 ms 检查一次。订阅 `scan` 和 `cmd_vel_raw`，发布 `cmd_vel` 和 `evi/safety_state`。前方 ±30° 内最近有效距离低于 0.35 m 时停车，超过 0.50 m 才解除障碍锁定。两个端点保持原状态。雷达缺失、过期、扇区无有效值或指令过期时输出全零。
 
