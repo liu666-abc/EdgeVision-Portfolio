@@ -1,0 +1,26 @@
+{
+  "phase": "DONE",
+  "point": "C",
+  "stops": [
+    {
+      "point": "A",
+      "dwell_s": 2.014,
+      "error_m": 0.067,
+      "task": "A-9bbd4d"
+    },
+    {
+      "point": "B",
+      "dwell_s": 2.006,
+      "error_m": 0.0582,
+      "task": "B-1dc727"
+    },
+    {
+      "point": "C",
+      "dwell_s": 2.017,
+      "error_m": 0.0558,
+      "task": "C-aed7bf"
+    }
+  ],
+  "reason": "",
+  "owner": "C-aed7bf"
+}
