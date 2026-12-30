@@ -1,0 +1,11 @@
+<root main_tree_to_execute="Main"><BehaviorTree ID="Main">
+<PipelineSequence>
+  <RateController hz="3.0">
+    <Fallback>
+      <IsPathValid path="{path}"/>
+      <ComputePathToPose goal="{goal}" path="{path}" planner_id="GridBased"/>
+    </Fallback>
+  </RateController>
+  <FollowPath path="{path}" controller_id="FollowPath"/>
+</PipelineSequence>
+</BehaviorTree></root>
