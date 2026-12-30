@@ -1,0 +1,1 @@
+{"case": "feedback_gap", "passed": true, "fault": "output or odometry lost", "cut_x_m": 0.15198509209938146, "stopped_x_m": 0.24227444794501185, "advance_m": 0.09028935584563039, "seconds_to_ten_zeros": 1.08, "hold_drift_m": 0.0, "zero_count": 25, "restart_rejected": true}
