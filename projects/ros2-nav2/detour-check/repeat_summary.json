@@ -1,0 +1,81 @@
+{
+  "successes": 5,
+  "total": 5,
+  "runs": [
+    {
+      "run": 1,
+      "passed": true,
+      "status": 4,
+      "stopped": true,
+      "bypass": true,
+      "center_gap_m": 0.4095265057912536,
+      "end_error_m": 0.06059507547172333,
+      "heading_deg": 5.1153222557093345,
+      "sim_s": 30.779999999999998,
+      "matched": 65,
+      "estimates": 65,
+      "amcl_mean_m": 0.024230691588928883,
+      "amcl_peak_m": 0.03740593155544584
+    },
+    {
+      "run": 2,
+      "passed": true,
+      "status": 4,
+      "stopped": true,
+      "bypass": true,
+      "center_gap_m": 0.44410334068718016,
+      "end_error_m": 0.05698956265745883,
+      "heading_deg": 5.647178892095157,
+      "sim_s": 32.760000000000005,
+      "matched": 66,
+      "estimates": 66,
+      "amcl_mean_m": 0.027774580768206086,
+      "amcl_peak_m": 0.04253913247792929
+    },
+    {
+      "run": 3,
+      "passed": true,
+      "status": 4,
+      "stopped": true,
+      "bypass": true,
+      "center_gap_m": 0.42484297259043297,
+      "end_error_m": 0.04967398978075179,
+      "heading_deg": 4.6356561396181934,
+      "sim_s": 33.72,
+      "matched": 68,
+      "estimates": 68,
+      "amcl_mean_m": 0.027439743706875047,
+      "amcl_peak_m": 0.0440669602731946
+    },
+    {
+      "run": 4,
+      "passed": true,
+      "status": 4,
+      "stopped": true,
+      "bypass": true,
+      "center_gap_m": 0.41184947667885996,
+      "end_error_m": 0.06072512695052963,
+      "heading_deg": 8.18489310405234,
+      "sim_s": 31.26,
+      "matched": 64,
+      "estimates": 64,
+      "amcl_mean_m": 0.024899173461941,
+      "amcl_peak_m": 0.04149295513327634
+    },
+    {
+      "run": 5,
+      "passed": true,
+      "status": 4,
+      "stopped": true,
+      "bypass": true,
+      "center_gap_m": 0.38782156874333246,
+      "end_error_m": 0.05006608148547323,
+      "heading_deg": 7.192069327493218,
+      "sim_s": 32.24,
+      "matched": 66,
+      "estimates": 66,
+      "amcl_mean_m": 0.024478280667742637,
+      "amcl_peak_m": 0.04133912534802181
+    }
+  ]
+}
