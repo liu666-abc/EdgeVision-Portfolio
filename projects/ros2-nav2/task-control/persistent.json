@@ -1,0 +1,73 @@
+{
+  "mode": "persistent",
+  "passed": true,
+  "events": [
+    [
+      0,
+      "",
+      "IDLE"
+    ],
+    [
+      1,
+      "A-7e37da",
+      "SENDING"
+    ],
+    [
+      2,
+      "A-7e37da",
+      "RUNNING"
+    ],
+    [
+      3,
+      "A-7e37da",
+      "VERIFYING"
+    ],
+    [
+      4,
+      "A-7e37da",
+      "SUCCEEDED"
+    ],
+    [
+      5,
+      "B-d7e2e2",
+      "SENDING"
+    ],
+    [
+      6,
+      "B-d7e2e2",
+      "RUNNING"
+    ],
+    [
+      7,
+      "B-d7e2e2",
+      "VERIFYING"
+    ],
+    [
+      8,
+      "B-d7e2e2",
+      "ABORTED"
+    ]
+  ],
+  "detected_m": 0.24583680927753448,
+  "block_x_m": 1.4600580338453635,
+  "detect_x_m": 1.1666156689142808,
+  "hold_s": 8.66,
+  "hold_drift_m": 0.0,
+  "zero_frames": 230,
+  "scan_count": 87,
+  "advance_m": 0.004628424696542899,
+  "patrol": {
+    "phase": "ABORTED",
+    "point": "B",
+    "stops": [
+      {
+        "point": "A",
+        "dwell_s": 2.016,
+        "error_m": 0.0698,
+        "task": "A-7e37da"
+      }
+    ],
+    "reason": "task",
+    "owner": "B-d7e2e2"
+  }
+}

@@ -1,0 +1,105 @@
+{
+  "mode": "brief",
+  "passed": true,
+  "events": [
+    [
+      0,
+      "",
+      "IDLE"
+    ],
+    [
+      1,
+      "A-5ad58c",
+      "SENDING"
+    ],
+    [
+      2,
+      "A-5ad58c",
+      "RUNNING"
+    ],
+    [
+      3,
+      "A-5ad58c",
+      "VERIFYING"
+    ],
+    [
+      4,
+      "A-5ad58c",
+      "SUCCEEDED"
+    ],
+    [
+      5,
+      "B-114dbd",
+      "SENDING"
+    ],
+    [
+      6,
+      "B-114dbd",
+      "RUNNING"
+    ],
+    [
+      7,
+      "B-114dbd",
+      "VERIFYING"
+    ],
+    [
+      8,
+      "B-114dbd",
+      "SUCCEEDED"
+    ],
+    [
+      9,
+      "C-b14754",
+      "SENDING"
+    ],
+    [
+      10,
+      "C-b14754",
+      "RUNNING"
+    ],
+    [
+      11,
+      "C-b14754",
+      "VERIFYING"
+    ],
+    [
+      12,
+      "C-b14754",
+      "SUCCEEDED"
+    ]
+  ],
+  "detected_m": 0.24863256514072418,
+  "block_x_m": 1.4600988421826302,
+  "detect_x_m": 1.161490215983327,
+  "hold_s": 1.0199999999999978,
+  "hold_drift_m": 0.0,
+  "zero_frames": 27,
+  "scan_count": 10,
+  "advance_m": 0.007821340677063748,
+  "patrol": {
+    "phase": "DONE",
+    "point": "C",
+    "stops": [
+      {
+        "point": "A",
+        "dwell_s": 2.003,
+        "error_m": 0.0658,
+        "task": "A-5ad58c"
+      },
+      {
+        "point": "B",
+        "dwell_s": 2.019,
+        "error_m": 0.0604,
+        "task": "B-114dbd"
+      },
+      {
+        "point": "C",
+        "dwell_s": 2.032,
+        "error_m": 0.0643,
+        "task": "C-b14754"
+      }
+    ],
+    "reason": "",
+    "owner": "C-b14754"
+  }
+}
