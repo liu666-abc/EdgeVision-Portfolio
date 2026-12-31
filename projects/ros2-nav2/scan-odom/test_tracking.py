@@ -8,7 +8,7 @@ class Sequence:
     def __init__(self, *items):
         self.items = iter(items)
 
-    def read(self):
+    def read(self, since=None):
         return next(self.items)
 
 
@@ -18,7 +18,7 @@ class TestTracking(unittest.TestCase):
         self.window = PositionWindow(self.grid)
         self.data = dict(status='tracking', mode='recording', sampled=1., transformed=.9,
                          pose=[1., 2., -1.], window='a', steady=True, frames=10,
-                         mapId=self.window.map_id)
+                         points=[[3.,3.]], mapId=self.window.map_id)
 
     def test_identity(self):
         self.assertEqual(grid_id(dict(reversed(list(self.grid.items())))), self.window.map_id)
@@ -77,11 +77,11 @@ class TestTracking(unittest.TestCase):
     def test_reject_unstable_or_stale_before_call(self):
         for data in (dict(status='lost'),dict(self.data,window='b'),dict(self.data,steady=False)):
             self.assertFalse(current(data,'a'))
-            self.assertIn('error',with_position(Sequence(data),'a',self.fail))
+            self.assertIn('error',with_position(Sequence(data),'a',self.fail,[1,0]))
 
     def test_recheck_after_result(self):
         for data in (dict(status='offline'),dict(self.data,window='b'),dict(self.data,frames=9)):
-            result = with_position(Sequence(self.data,data),'a',lambda p:dict(points=[[0,0]]))
+            result = with_position(Sequence(self.data,data),'a',lambda p:dict(points=[[0,0]]),[1,0])
             self.assertIn('error',result)
             self.assertNotIn('points',result)
 
@@ -89,6 +89,7 @@ class TestTracking(unittest.TestCase):
         for x in [1.,1.25]:
             data = dict(self.data,pose=[x,0,0])
             result = with_position(Sequence(data,dict(data,frames=11)),'a',
-                                   lambda p:dict(points=[p[:2]]))
+                                   lambda p:dict(points=[p[:2],[2.,0.]]),[2.,0.])
             self.assertEqual(result['points'][0], [x,0])
+            self.assertEqual(result['checkedFrame'],11)
             self.assertEqual(result['frame'],10)

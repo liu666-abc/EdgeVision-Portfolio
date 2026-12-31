@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="688" viewBox="0 0 1120 688" role="img" aria-labelledby="title desc">
+<title id="title">一次刷新漏过障碍，怎样撤回路径预览？</title>
+<desc id="desc">原始扫描出现两段冲突。另有单帧注入对照，第 82 帧应答补回第 81 帧，网页撤回路径。无底盘控制。</desc>
+<style>
+text{font-family:"Microsoft YaHei","PingFang SC","Noto Sans CJK SC",system-ui,sans-serif;fill:#18354b;font-size:18px}
+.bold{font-weight:700}.sub{fill:#526a7a;font-size:16px}.w{fill:#fff}.teal{fill:#006d5f}.hot{fill:#ad421d}.metric{font-size:29px;font-weight:700}.label{font-size:22px;font-weight:700}
+</style>
+<rect width="1120" height="688" rx="18" fill="#eff4f5"/>
+<path d="M18 0H1102Q1120 0 1120 18V116H0V18Q0 0 18 0" fill="#102e3d"/>
+<text x="38" y="36" style="fill:#95e1d4;font-size:16px;font-weight:700;letter-spacing:2px">EDGEVISION　 /　ROS 2 · NAV2</text>
+<text x="38" y="87" class="w" style="font-size:32px;font-weight:700">两次刷新之间的障碍，也能触发路径撤回</text>
+<text x="1080" y="84" text-anchor="end" class="w">RDK X5　·　离线回放</text>
+<rect x="24" y="136" width="1072" height="229" rx="14" fill="white"/>
+<text x="50" y="175" class="label">原始雷达录制　·　751 帧</text>
+<text x="1066" y="175" text-anchor="end" class="sub">有效定位 749 帧　=　直接收到 706 帧　+　补回 43 帧</text>
+<text x="360" y="215" text-anchor="middle" class="hot bold">222–231 帧</text>
+<text x="704" y="215" text-anchor="middle" class="hot bold">452–506 帧</text>
+<rect x="70" y="230" width="980" height="14" rx="7" fill="#b7e1dc"/>
+<rect x="356" y="230" width="13" height="14" rx="2" fill="#ce5126"/>
+<rect x="657" y="230" width="72" height="14" rx="2" fill="#ce5126"/>
+<text x="70" y="270" class="sub">第 3 帧</text><text x="1050" y="270" text-anchor="end" class="sub">第 751 帧</text>
+<text x="360" y="270" text-anchor="middle" class="hot">首次撤回 · 21 个点</text>
+<text x="704" y="270" text-anchor="middle" class="hot">再次撤回 · 40 个点</text>
+<text x="50" y="309">橙色表示雷达点进入路径周围 24.5 cm 的区间。点数取每段的第一帧。</text>
+<text x="50" y="341" class="sub">第 468 帧仍有冲突，板端拒绝重算。第 521 帧重新请求同一目标，返回 9 个路径点。</text>
+<rect x="24" y="382" width="1072" height="242" rx="14" fill="white"/>
+<text x="50" y="421" class="label">单帧对照　·　只在第 81 帧注入虚拟挡板</text>
+<text x="1066" y="421" text-anchor="end" class="sub">最近雷达点到参考路径的距离</text>
+<rect x="50" y="442" width="306" height="106" rx="10" fill="#e7f5f2"/>
+<rect x="407" y="442" width="306" height="106" rx="10" fill="#fff0e6"/>
+<rect x="764" y="442" width="306" height="106" rx="10" fill="#e7f5f2"/>
+<g text-anchor="middle">
+<text x="203" y="478" class="teal bold">第 80 帧 · 直接收到</text>
+<text x="560" y="478" class="hot bold">第 81 帧 · 补回 25 个冲突点</text>
+<text x="917" y="478" class="teal bold">第 82 帧 · 直接收到</text>
+<text x="203" y="523" class="metric teal">27.64 cm</text>
+<text x="560" y="523" class="metric hot">0.18 cm</text>
+<text x="917" y="523" class="metric teal">27.57 cm</text>
+</g>
+<path d="M366 495h28l-8 -8m8 8 -8 8M723 495h28l-8 -8m8 8 -8 8" stroke="#657e8d" stroke-width="3" fill="none"/>
+<text x="50" y="581">只看第 80、82 帧会漏检。第 82 帧应答带回第 81 帧，网页据此撤回路线并保留目标。</text>
+<text x="50" y="608" class="sub">最多补查四帧，缺帧即撤回。历史数据不能延长实时位置的有效期。</text>
+<text x="38" y="664" class="sub">原始数据与注入样本来自同一次静止录制。距离以路径中心线为基准。本次只验证预览，未执行行驶、制动或绕障。</text>
+</svg>
