@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="940" height="430" viewBox="0 0 940 430" role="img" aria-labelledby="title desc">
+<title id="title">手推直行约 28 厘米，两种估计的航向变化</title>
+<desc id="desc">五个时刻按同一接收时刻配对。雷达地图匹配的末端航向变化为负 0.75 度，底盘角速度积分为负 91.67 度。右轮是否实际滚动未知。</desc>
+<rect width="940" height="430" fill="#f8fafc" rx="12"/>
+<g font-family="'Microsoft YaHei','Noto Sans CJK SC',sans-serif" fill="#132e42">
+<text x="34" y="43" font-size="24" font-weight="700">手推直行约 28 厘米，底盘反馈却推算出近 92° 右转</text>
+<text x="34" y="77" font-size="16" fill="#475569">电机关闭　·　单次实车记录　·　航向变化（度），向右为负</text>
+<g stroke="#cbd5e1"><path d="M94 119H704 M94 191H704 M94 263H704 M94 335H704"/></g>
+<g text-anchor="end" font-size="15"><text x="76" y="124">0°</text><text x="76" y="196">−30°</text><text x="76" y="268">−60°</text><text x="76" y="340">−90°</text></g>
+<g fill="#047568"><polyline fill="none" stroke="#047568" stroke-width="3" points="94.00,119.00 321.78,119.60 427.42,119.60 533.22,121.40 704.00,120.80"/><circle cx="94.00" cy="119.00" r="4.5"/><circle cx="321.78" cy="119.60" r="4.5"/><circle cx="427.42" cy="119.60" r="4.5"/><circle cx="533.22" cy="121.40" r="4.5"/><circle cx="704.00" cy="120.80" r="4.5"/><text x="730" y="123" font-size="17">雷达地图匹配</text><text x="730" y="155" font-size="25" font-weight="700">−0.75°</text></g>
+<g fill="#b34216"><polyline fill="none" stroke="#b34216" stroke-width="3" points="94.00,119.00 321.78,181.44 427.42,243.40 533.22,289.23 704.00,339.02"/><circle cx="94.00" cy="119.00" r="4.5"/><circle cx="321.78" cy="181.44" r="4.5"/><circle cx="427.42" cy="243.40" r="4.5"/><circle cx="533.22" cy="289.23" r="4.5"/><circle cx="704.00" cy="339.02" r="4.5"/><text x="730" y="317" font-size="17">底盘角速度积分</text><text x="730" y="348" font-size="25" font-weight="700">−91.67°</text></g>
+<g font-size="15" text-anchor="middle"><text x="94.00" y="369">-1.52</text><text x="321.78" y="369">1.28</text><text x="427.42" y="369">2.58</text><text x="533.22" y="369">3.88</text><text x="704.00" y="369">5.98</text></g>
+<text x="34" y="406" font-size="15" fill="#475569">以首次反算轮速幅值达到 5 毫米/秒为 0 秒。按接收时间配对，连线仅便于阅读。右后轮实际转动情况未知。</text>
+</g></svg>
