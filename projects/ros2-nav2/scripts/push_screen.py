@@ -23,6 +23,7 @@ def screen(left, right, forward, yaw_deg, *, reliable=True):
 class TestPush(unittest.TestCase):
     def test_observed_summary(self):
         self.assertEqual(screen(.25684, -.00236, .2757, -.75), "reject odometry")
+        self.assertEqual(screen(.24431, -.00302, .2604, 1.75), "reject odometry")
 
     def test_synthetic(self):
         self.assertEqual(screen(.28, .279, .28, 0), "consistent on this push")
