@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 654" width="1100" height="654" role="img" aria-labelledby="title desc">
+<title id="title">手推实测中两次地图定位中止的对照</title>
+<desc id="desc">不同起点的两次离线回放。推车前用上一帧车尾回波替换当前车尾回波，匹配率从 54.77% 回到 60.11%。推车中只替换车尾回波仍不达标。固定初始地图变换则回到 57.65%，但不代表定位正确。实车保护未修改。</desc>
+<rect width="1100" height="654" rx="18" fill="#f5f8fa"/>
+<g font-family="Microsoft YaHei, PingFang SC, Noto Sans CJK SC, sans-serif">
+<text x="42" y="53" fill="#153449" font-size="32" font-weight="700" text-anchor="start">手推 15.3 厘米，地图定位为什么中止？</text>
+<text x="42" y="90" fill="#486278" font-size="20" font-weight="400" text-anchor="start">电机关闭  /  原始雷达 751 帧  /  板端隔离回放  /  两个起点分别运行</text>
+<line x1="42" x2="1058" y1="113" y2="113" stroke="#ccdae0" stroke-width="1" stroke-dasharray="none"/>
+<text x="42" y="151" fill="#153449" font-size="21" font-weight="600" text-anchor="start">跟踪时的地图匹配率</text>
+<text x="1058" y="151" fill="#486278" font-size="17" font-weight="500" text-anchor="end">匹配点 / 有效点</text>
+<line x1="340" x2="340" y1="176" y2="469" stroke="#ccdae0" stroke-width="1" stroke-dasharray="none"/>
+<text x="340" y="151" fill="#486278" font-size="17" font-weight="400" text-anchor="middle">50%</text>
+<line x1="540" x2="540" y1="176" y2="469" stroke="#153449" stroke-width="1.5" stroke-dasharray="6,5"/>
+<text x="540" y="151" fill="#153449" font-size="17" font-weight="600" text-anchor="middle">低于 55% 撤回</text>
+<line x1="740" x2="740" y1="176" y2="469" stroke="#ccdae0" stroke-width="1" stroke-dasharray="none"/>
+<text x="740" y="151" fill="#486278" font-size="17" font-weight="400" text-anchor="middle">60%</text>
+<text x="42" y="198" fill="#486278" font-size="18" font-weight="600" text-anchor="start">推车前 · 从第 1 帧开始</text>
+<text x="1058" y="198" fill="#486278" font-size="17" font-weight="500" text-anchor="end">第 193 帧中止</text>
+<text x="55" y="238" fill="#153449" font-size="19" font-weight="400" text-anchor="start">实际判定</text>
+<line x1="340" x2="820" y1="232" y2="232" stroke="#ccdae0" stroke-width="1" stroke-dasharray="none"/>
+<circle cx="530.84" cy="232" r="7" fill="#b73d27"/>
+<text x="921" y="238" fill="#b73d27" font-size="20" font-weight="700" text-anchor="end">54.77%</text>
+<text x="1058" y="238" fill="#486278" font-size="18" font-weight="400" text-anchor="end">287 / 524</text>
+<text x="55" y="280" fill="#153449" font-size="19" font-weight="400" text-anchor="start">仅换回上一帧车尾回波</text>
+<line x1="340" x2="820" y1="274" y2="274" stroke="#ccdae0" stroke-width="1" stroke-dasharray="none"/>
+<path d="M744.58 266l8 8-8 8-8-8Z" fill="#007367"/>
+<text x="921" y="280" fill="#007367" font-size="20" font-weight="700" text-anchor="end">60.11%</text>
+<text x="1058" y="280" fill="#486278" font-size="18" font-weight="400" text-anchor="end">315 / 524</text>
+<line x1="42" x2="1058" y1="301" y2="301" stroke="#ccdae0" stroke-width="1" stroke-dasharray="none"/>
+<text x="42" y="328" fill="#486278" font-size="18" font-weight="600" text-anchor="start">推车中 · 从第 331 帧开始</text>
+<text x="1058" y="328" fill="#486278" font-size="17" font-weight="500" text-anchor="end">第 466 帧中止</text>
+<text x="55" y="368" fill="#153449" font-size="19" font-weight="400" text-anchor="start">实际判定</text>
+<line x1="340" x2="820" y1="362" y2="362" stroke="#ccdae0" stroke-width="1" stroke-dasharray="none"/>
+<circle cx="439.4" cy="362" r="7" fill="#b73d27"/>
+<text x="921" y="368" fill="#b73d27" font-size="20" font-weight="700" text-anchor="end">52.49%</text>
+<text x="1058" y="368" fill="#486278" font-size="18" font-weight="400" text-anchor="end">264 / 503</text>
+<text x="55" y="410" fill="#153449" font-size="19" font-weight="400" text-anchor="start">仅换回上一帧车尾回波</text>
+<line x1="340" x2="820" y1="404" y2="404" stroke="#ccdae0" stroke-width="1" stroke-dasharray="none"/>
+<path d="M455.77 396l8 8-8 8-8-8Z" fill="#007367"/>
+<text x="921" y="410" fill="#007367" font-size="20" font-weight="700" text-anchor="end">52.89%</text>
+<text x="1058" y="410" fill="#486278" font-size="18" font-weight="400" text-anchor="end">265 / 501</text>
+<text x="55" y="452" fill="#153449" font-size="19" font-weight="400" text-anchor="start">仅固定首次地图变换</text>
+<line x1="340" x2="820" y1="446" y2="446" stroke="#ccdae0" stroke-width="1" stroke-dasharray="none"/>
+<path d="M646.16 438l8 8-8 8-8-8Z" fill="#007367"/>
+<text x="921" y="452" fill="#007367" font-size="20" font-weight="700" text-anchor="end">57.65%</text>
+<text x="1058" y="452" fill="#486278" font-size="18" font-weight="400" text-anchor="end">290 / 503</text>
+<line x1="42" x2="1058" y1="483" y2="483" stroke="#ccdae0" stroke-width="1" stroke-dasharray="none"/>
+<text x="42" y="517" fill="#486278" font-size="18" font-weight="400" text-anchor="start">车尾取正后方左右各 30°。菱形表示离线对照，未用于实车定位或放行。</text>
+<rect x="38" y="543" width="1024" height="90" rx="10" fill="#e3eef1"/>
+<text x="58" y="578" fill="#153449" font-size="21" font-weight="600" text-anchor="start">启动时还要检查两个候选的得分差</text>
+<text x="58" y="611" fill="#153449" font-size="17" font-weight="400" text-anchor="start">单帧搜索中，5 帧匹配率达到 65%，但候选得分差小于 0.08。其首选位置与连续推算相差约 1.06～1.08 米。</text>
+</g></svg>
