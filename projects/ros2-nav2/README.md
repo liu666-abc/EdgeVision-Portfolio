@@ -21,6 +21,7 @@
 - **实车挡板验证**　40 cm 路线首次因右后近点撤回。拆分回波复算，确认前方挡板区域的 37 个点也能独立触发。两次重算被拒绝，移开后连续 105 帧无冲突，主动重算才恢复。仅验证静止预览。
 - **原位重定位偏差**　定位中止后，11 对扫描的相对平移均小于 3 mm，地图位置却相差 6.2 cm。另取静止录制分 8 段启动，7 段成功，1 段差 2 个匹配点。偏差根因待查。[启动对照图](evidence/restart-spread.svg)
 - **手推时定位中止**　手推 15.3 cm，激光里程计估计 15.21 cm。对齐扫描与定位修正，复算 1,129 次判断。换回上一帧车尾回波，推车前的匹配率从 54.77% 回到 60.11%，推车中仍不达标。保留 55% 跟踪门槛，另选 9 个起点均未全程通过。[两次中止对照](evidence/hand-motion.svg) · [车尾扰动测试](scan-odom/test_rear_sensitivity.py)
+- **定位误判测试**　用实验参考图回放一次实车手推。对 749 帧定位结果各做 8 个方向的 15 cm 偏移，原检查放过 372 / 5,992 个。加入[邻域得分对照](scan-odom/local_challenge.py)后降至 0，未偏移结果全部保留。5 cm 偏移仍有 934 / 5,992 个通过。仅离线验证。[六项合成测试](scan-odom/test_local_challenge.py)
 
 [起点与路径检查](scan-odom/tracking.py) · [起点测试](scan-odom/test_tracking.py) · [障碍与缺帧测试](scan-odom/test_scan_guard.py)。在 `scan-odom` 下运行 `python3 -B -m unittest test_tracking test_scan_guard`，共 24 项，无需硬件。
 
