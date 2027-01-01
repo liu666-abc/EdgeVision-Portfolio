@@ -19,6 +19,21 @@ def state(frame, **fields):
 
 
 class TestScanGuard(unittest.TestCase):
+    def test_front_panel_and_rear_corner_can_each_veto(self):
+        # Synthetic points in a local frame. The start cap extends behind the sensor.
+        path = [[0, 0], [.2, 0], [.4, 0]]
+        front, rear, distant = [.39, .03], [-.07, -.22], [-.12, -.22]
+        for returns, blocked in [([front, rear], True), ([front], True),
+                                 ([rear], True), ([distant], False)]:
+            with self.subTest(returns=returns):
+                feed = Feed(state(1, points=returns), state(2))
+                result = with_position(feed, 'one', lambda p: dict(points=path), path[-1])
+                if blocked:
+                    self.assertEqual(result['rejectedFrame'], 1)
+                    self.assertNotIn('points', result)
+                else:
+                    self.assertEqual(result['points'], path)
+
     def test_interior_hit_and_tangent(self):
         for y, hit in [(.244, True), (-.245, True), (.246, False)]:
             error = scan_error(state(1, points=[[.5, y]]), [0, 0], [[0, 0], [1, 0]], [1, 0])

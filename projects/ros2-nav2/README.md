@@ -16,10 +16,11 @@
 电机关闭手推 18.4 cm，激光里程计估计 17.3 cm，地图首尾间距 16.37 cm。起点变化后撤回旧路径，停稳后对同一目标重新调用 `ComputePathToPose`，路径从 40.3 缩至 25.5 cm，连续 10.13 秒、94 次刷新保持。仅预览，未执行行驶。
 
 - **短暂停顿误判**　连续 1.5 秒内相对参考点变化不超过 1 cm、1° 才开放规划。倒序压力测试后段因地图匹配不足中止。
-- **路线超时消失**　现场捕获到扫描只剩 70 ms 有效期。改为按剩余时间提前请求，保留 450 ms 过期撤回。修订后通过离线回归，待实车复验。
+- **路线超时消失**　现场捕获到扫描只剩 70 ms 有效期。改为按剩余时间提前请求，保留 450 ms 过期撤回。修订后通过离线回归和实车静止验证，手推延迟场景待复验。
 - **单帧障碍漏检**　两次刷新之间的障碍会被跳过。按帧号补查最多 4 帧，补不齐即撤回。原始录制回放捕获两段路径冲突。另在副本第 81 帧注入虚拟挡板，第 82 帧应答补回 25 个冲突点并撤回路线。[回放对照图](evidence/path-clearance.svg)
+- **实车挡板验证**　40 cm 路线首次因右后近点撤回。拆分回波复算，确认前方挡板区域的 37 个点也能独立触发。两次重算被拒绝，移开后连续 105 帧无冲突，主动重算才恢复。仅验证静止预览。
 
-[起点与路径检查](scan-odom/tracking.py) · [起点测试](scan-odom/test_tracking.py) · [障碍与缺帧测试](scan-odom/test_scan_guard.py)。在 `scan-odom` 下运行 `python3 -B -m unittest test_tracking test_scan_guard`，共 23 项，无需硬件。
+[起点与路径检查](scan-odom/tracking.py) · [起点测试](scan-odom/test_tracking.py) · [障碍与缺帧测试](scan-odom/test_scan_guard.py)。在 `scan-odom` 下运行 `python3 -B -m unittest test_tracking test_scan_guard`，共 24 项，无需硬件。
 
 </details>
 
