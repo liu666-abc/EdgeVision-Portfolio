@@ -1,0 +1,67 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 602" width="1080" height="602" role="img" aria-labelledby="title desc">
+<title id="title">静止激光定位的 8 个启动片段</title>
+<desc id="desc">同一次静止采集，从 8 个不同时刻截取的片段中 7 次通过。第 701 帧只有 344 个匹配点，需要 346 个，定位程序拒绝输出。同一个成功片段共运行 3 次，轨迹文件相同。</desc>
+<rect width="1080" height="602" rx="18" fill="#f5f8fa"/>
+<g font-family="Microsoft YaHei, PingFang SC, Noto Sans CJK SC, sans-serif">
+<text x="43" y="47" fill="#09766e" font-weight="600" font-size="17" text-anchor="start">定位复测    /    真实雷达录制 · 板端离线启动</text>
+<text x="43" y="93" fill="#123449" font-weight="700" font-size="33" text-anchor="start">同一位置独立启动 8 次，7 次定位成功</text>
+<text x="43" y="129" fill="#476277" font-weight="400" font-size="18" text-anchor="start">首帧地图匹配率 · 同一段 75 秒静止录制，每隔 100 帧截取 31 帧，分别重启定位程序。</text>
+<line x1="105" y1="176.5" x2="347" y2="176.5" stroke="#cfdde2" stroke-width="1" />
+<line x1="433" y1="176.5" x2="1030" y2="176.5" stroke="#cfdde2" stroke-width="1" />
+<text x="84" y="182.5" fill="#476277" font-weight="400" font-size="17" text-anchor="end">68%</text>
+<line x1="105" y1="229.5" x2="231" y2="229.5" stroke="#cfdde2" stroke-width="1" />
+<line x1="317" y1="229.5" x2="811" y2="229.5" stroke="#cfdde2" stroke-width="1" />
+<line x1="897" y1="229.5" x2="1030" y2="229.5" stroke="#cfdde2" stroke-width="1" />
+<text x="84" y="235.5" fill="#476277" font-weight="400" font-size="17" text-anchor="end">67%</text>
+<line x1="105" y1="282.5" x2="1030" y2="282.5" stroke="#cfdde2" stroke-width="1" />
+<text x="84" y="288.5" fill="#476277" font-weight="400" font-size="17" text-anchor="end">66%</text>
+<line x1="105" y1="335.5" x2="1030" y2="335.5" stroke="#b23921" stroke-width="1.7" stroke-dasharray="6 5"/>
+<text x="84" y="341.5" fill="#b23921" font-weight="600" font-size="17" text-anchor="end">65%</text>
+<line x1="105" y1="388.5" x2="1030" y2="388.5" stroke="#cfdde2" stroke-width="1" />
+<text x="84" y="394.5" fill="#476277" font-weight="400" font-size="17" text-anchor="end">64%</text>
+<text x="113" y="359.5" fill="#b23921" font-weight="600" font-size="16" text-anchor="start">初始化门槛</text>
+<line x1="158" y1="335.5" x2="158" y2="216.5" stroke="#09766e" stroke-width="3" />
+<circle cx="158" cy="216.5" r="7" fill="#09766e"/>
+<text x="158" y="201.5" fill="#09766e" font-weight="600" font-size="18" text-anchor="middle">67.24%</text>
+<text x="158" y="420" fill="#123449" font-weight="600" font-size="18" text-anchor="middle">1</text>
+<line x1="274" y1="335.5" x2="274" y2="243.8" stroke="#09766e" stroke-width="3" />
+<circle cx="274" cy="243.8" r="7" fill="#09766e"/>
+<text x="274" y="228.8" fill="#09766e" font-weight="600" font-size="18" text-anchor="middle">66.73%</text>
+<text x="274" y="420" fill="#123449" font-weight="600" font-size="18" text-anchor="middle">101</text>
+<line x1="390" y1="335.5" x2="390" y2="197.3" stroke="#09766e" stroke-width="3" />
+<circle cx="390" cy="197.3" r="7" fill="#09766e"/>
+<text x="390" y="182.3" fill="#09766e" font-weight="600" font-size="18" text-anchor="middle">67.61%</text>
+<text x="390" y="420" fill="#123449" font-weight="600" font-size="18" text-anchor="middle">201</text>
+<line x1="506" y1="335.5" x2="506" y2="233.8" stroke="#09766e" stroke-width="3" />
+<circle cx="506" cy="233.8" r="7" fill="#09766e"/>
+<text x="506" y="218.8" fill="#09766e" font-weight="600" font-size="18" text-anchor="middle">66.92%</text>
+<text x="506" y="420" fill="#123449" font-weight="600" font-size="18" text-anchor="middle">301</text>
+<line x1="622" y1="335.5" x2="622" y2="280.5" stroke="#09766e" stroke-width="3" />
+<circle cx="622" cy="280.5" r="7" fill="#09766e"/>
+<text x="622" y="265.5" fill="#09766e" font-weight="600" font-size="18" text-anchor="middle">66.04%</text>
+<text x="622" y="420" fill="#123449" font-weight="600" font-size="18" text-anchor="middle">401</text>
+<line x1="738" y1="335.5" x2="738" y2="270.5" stroke="#09766e" stroke-width="3" />
+<circle cx="738" cy="270.5" r="7" fill="#09766e"/>
+<text x="738" y="255.5" fill="#09766e" font-weight="600" font-size="18" text-anchor="middle">66.23%</text>
+<text x="738" y="420" fill="#123449" font-weight="600" font-size="18" text-anchor="middle">501</text>
+<line x1="854" y1="335.5" x2="854" y2="253.8" stroke="#09766e" stroke-width="3" />
+<circle cx="854" cy="253.8" r="7" fill="#09766e"/>
+<text x="854" y="238.8" fill="#09766e" font-weight="600" font-size="18" text-anchor="middle">66.54%</text>
+<text x="854" y="420" fill="#123449" font-weight="600" font-size="18" text-anchor="middle">601</text>
+<path d="M970 338.0l9 9 -9 9 -9 -9z" fill="#b23921"/>
+<text x="970" y="376.0" fill="#b23921" font-weight="700" font-size="18" text-anchor="middle">64.78%</text>
+<text x="970" y="420" fill="#b23921" font-weight="600" font-size="18" text-anchor="middle">701</text>
+<text x="36" y="420" fill="#476277" font-weight="400" font-size="16" text-anchor="start">首帧</text>
+<line x1="42" y1="445" x2="1036" y2="445" stroke="#cfdde2" stroke-width="1" />
+<text x="43" y="477" fill="#476277" font-weight="500" font-size="17" text-anchor="start">第 701 帧 · 匹配点数</text>
+<text x="43" y="514" fill="#b23921" font-weight="700" font-size="27" text-anchor="start">344 / 531</text>
+<text x="43" y="542" fill="#476277" font-weight="400" font-size="17" text-anchor="start">最低 346 点，拒绝初始化</text>
+<text x="390" y="477" fill="#476277" font-weight="500" font-size="17" text-anchor="start">7 次成功 · 首个有效位置</text>
+<text x="390" y="514" fill="#123449" font-weight="700" font-size="27" text-anchor="start">17.39 mm</text>
+<text x="390" y="542" fill="#476277" font-weight="400" font-size="17" text-anchor="start">任意两次之间的最大距离</text>
+<text x="730" y="477" fill="#476277" font-weight="500" font-size="17" text-anchor="start">首段重复启动 3 次</text>
+<text x="730" y="514" fill="#09766e" font-weight="700" font-size="27" text-anchor="start">轨迹一致</text>
+<text x="730" y="542" fill="#476277" font-weight="400" font-size="17" text-anchor="start">逐次核对轨迹文件内容</text>
+<line x1="42" y1="562" x2="1036" y2="562" stroke="#cfdde2" stroke-width="1" />
+<text x="43" y="587" fill="#476277" font-weight="400" font-size="16" text-anchor="start">本次只评估静止启动的重复性。未测绝对位置误差或行驶表现，重复试验不计入 8 个起点。</text>
+</g></svg>
