@@ -74,6 +74,35 @@ class TestTracking(unittest.TestCase):
         fourth = PositionWindow(self.grid).update(2.3,2.3,[0,0,1.51])
         self.assertEqual(len({s['window'] for s in (first,second,third,fourth)}),4)
 
+    def test_same_frame_after_restart_needs_new_window(self):
+        # Replay can reach frame 20 twice with the same map, pose and target.
+        def settled(t):
+            session = PositionWindow(self.grid)
+            for frame in range(1, 21):
+                stamp = t+frame/10
+                info = session.update(stamp, stamp, [0., 0., 0.])
+            return dict(self.data, **info, frames=frame, pose=[0., 0., 0.])
+
+        old, new = settled(0.), settled(40.)
+        self.assertTrue(old['steady'] and new['steady'])
+        self.assertEqual(old['frames'], new['frames'])
+        self.assertNotEqual(old['window'], new['window'])
+        goal = [.25, 0.]
+        for state in (dict(status='offline'), new):
+            denied = with_position(Sequence(state), old['window'], self.fail, goal)
+            self.assertIn('error', denied)
+            self.assertNotIn('points', denied)
+
+        def plan(start):
+            return dict(points=[start[:2], goal])
+
+        late = with_position(Sequence(old, new), old['window'], plan, goal)
+        self.assertIn('error', late)
+        self.assertNotIn('points', late)
+        accepted = with_position(Sequence(new, new), new['window'], plan, goal)
+        self.assertEqual(accepted['window'], new['window'])
+        self.assertEqual(accepted['points'][-1], goal)
+
     def test_reject_unstable_or_stale_before_call(self):
         for data in (dict(status='lost'),dict(self.data,window='b'),dict(self.data,steady=False)):
             self.assertFalse(current(data,'a'))
